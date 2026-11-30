@@ -1,412 +1,316 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta name="google-site-verification" content="pN-NF1TVAW77URuIcTJ2yJvESECwdnHwuXI47lExEow" />
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>China Parts - Магазин автозапчастей</title>
+
+<!-- ВАЖНО: Мета-тег Google для подтверждения прав -->
+<meta name="google-site-verification" content="pN-NF1TVAW77URuIcTJ2yJvESECwdnHwuXI471ExEow" />
+
+<title>Китайские запчасти - Фильтры для авто из Китая | China Parts</title>
+<meta name="description" content="Каталог фильтров для китайских автомобилей: масляные, воздушные, топливные. Подбор по марке и модели авто. Haval, Chery, Geely, Omoda.">
+
 <style>
 /* Базовые настройки */
-* {
-margin: 0;
-padding: 0;
-box-sizing: border-box;
-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #f4f4f4; color: #333; }
 
-body {
-background-color: #f4f4f4;
-color: #333;
-}
-
-/* Шапка сайта */
+/* Шапка */
 header {
-background-color: #1a1a1a;
-color: white;
-padding: 15px 5%;
-display: flex;
-justify-content: space-between;
-align-items: center;
-box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-position: sticky;
-top: 0;
-z-index: 1000;
+background-color: #1a1a1a; color: white; padding: 15px 5%;
+display: flex; justify-content: space-between; align-items: center;
+box-shadow: 0 4px 12px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 1000;
 }
+.logo-container { display: flex; align-items: center; gap: 15px; }
+.logo-img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #d32f2f; }
+.site-title { font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+.site-title span { color: #ffca28; }
+nav ul { display: flex; list-style: none; gap: 25px; }
+nav a { color: #ddd; text-decoration: none; font-weight: 600; transition: color 0.3s; }
+nav a:hover { color: #ffca28; }
 
-.logo-container {
-display: flex;
-align-items: center;
-gap: 15px;
-}
-
-.logo-img {
-width: 60px;
-height: 60px;
-border-radius: 50%;
-object-fit: cover;
-border: 2px solid #d32f2f;
-}
-
-.site-title {
-font-size: 24px;
-font-weight: 800;
-text-transform: uppercase;
-letter-spacing: 1px;
-}
-
-.site-title span {
-color: #ffca28; /* Желтый цвет как на логотипе */
-}
-
-/* Меню навигации */
-nav ul {
-display: flex;
-list-style: none;
-gap: 25px;
-}
-
-nav a {
-color: #ddd;
-text-decoration: none;
-font-weight: 600;
-transition: color 0.3s;
-}
-
-nav a:hover {
-color: #ffca28;
-}
-
-/* Главный баннер */
+/* Баннер */
 .hero {
 background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 100%);
-color: white;
-text-align: center;
-padding: 60px 20px;
-border-bottom: 5px solid #ffca28;
+color: white; text-align: center; padding: 60px 20px; border-bottom: 5px solid #ffca28;
 }
+.hero h1 { font-size: 42px; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
 
-.hero h1 {
-font-size: 42px;
-margin-bottom: 15px;
-text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-}
-
-.hero p {
-font-size: 18px;
-opacity: 0.9;
-}
-
-/* Блок выбора авто */
+/* Блок фильтров */
 .selector-section {
-background-color: white;
-max-width: 1000px;
-margin: -30px auto 40px;
-padding: 30px;
-border-radius: 10px;
-box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-position: relative;
-z-index: 10;
+background-color: white; max-width: 1000px; margin: -30px auto 40px; padding: 30px;
+border-radius: 10px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); position: relative; z-index: 10;
 }
-
-.auto-type-toggle {
-display: flex;
-justify-content: center;
-gap: 20px;
-margin-bottom: 30px;
-}
-
+.auto-type-toggle { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; }
 .type-btn {
-padding: 15px 40px;
-font-size: 18px;
-font-weight: bold;
-border: 2px solid #ccc;
-background: none;
-border-radius: 8px;
-cursor: pointer;
-transition: all 0.3s;
-display: flex;
-align-items: center;
-gap: 10px;
+padding: 15px 40px; font-size: 18px; font-weight: bold; border: 2px solid #ccc;
+background: none; border-radius: 8px; cursor: pointer; transition: all 0.3s;
 }
+.type-btn.active { background-color: #d32f2f; color: white; border-color: #d32f2f; }
 
-.type-btn.active {
-background-color: #d32f2f;
-color: white;
-border-color: #d32f2f;
-box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
-}
-
-.type-btn:hover:not(.active) {
-border-color: #d32f2f;
-color: #d32f2f;
-}
-
-/* Фильтры */
-.filters {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-gap: 20px;
-margin-bottom: 30px;
-}
-
-.filter-group {
-display: flex;
-flex-direction: column;
-}
-
-.filter-group label {
-font-size: 14px;
-font-weight: 600;
-margin-bottom: 8px;
-color: #555;
-}
-
-select, input {
-padding: 12px;
-border: 1px solid #ccc;
-border-radius: 6px;
-font-size: 16px;
-outline: none;
-transition: border-color 0.3s;
-}
-
-select:focus, input:focus {
-border-color: #d32f2f;
-}
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+.filter-group { display: flex; flex-direction: column; }
+.filter-group label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #555; }
+select, input { padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; outline: none; }
+select:focus, input:focus { border-color: #d32f2f; }
 
 .search-btn {
-background-color: #1a1a1a;
-color: white;
-border: none;
-padding: 15px 30px;
-font-size: 18px;
-font-weight: bold;
-border-radius: 8px;
-cursor: pointer;
-width: 100%;
-transition: background-color 0.3s;
-text-transform: uppercase;
-letter-spacing: 1px;
+background-color: #1a1a1a; color: white; border: none; padding: 15px 30px;
+font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%;
+transition: background-color 0.3s; text-transform: uppercase;
 }
+.search-btn:hover { background-color: #d32f2f; }
 
-.search-btn:hover {
-background-color: #d32f2f;
-}
+/* Каталог товаров */
+.catalog-section { max-width: 1200px; margin: 0 auto 60px; padding: 0 20px; }
+.catalog-title { text-align: center; font-size: 32px; margin-bottom: 40px; color: #1a1a1a; }
 
-/* Плюшки (Преимущества) */
-.features {
-max-width: 1200px;
-margin: 0 auto 50px;
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-gap: 20px;
-padding: 0 20px;
-}
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
 
-.feature-card {
-background: white;
-padding: 25px;
-border-radius: 10px;
-text-align: center;
-box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+.product-card {
+background: white; border-radius: 12px; overflow: hidden;
+box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s;
+display: flex; flex-direction: column; border-top: 4px solid #d32f2f;
 }
+.product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
 
-.feature-card h3 {
-color: #d32f2f;
-margin-bottom: 10px;
+.product-info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+.product-category { font-size: 12px; color: #d32f2f; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+.product-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #1a1a1a; }
+
+.product-details { font-size: 14px; color: #666; margin-bottom: 15px; line-height: 1.5; flex-grow: 1; }
+.product-details strong { color: #333; }
+
+.product-article { font-size: 14px; background: #eee; padding: 8px; border-radius: 4px; margin-bottom: 15px; font-family: monospace; }
+
+.product-btn {
+background-color: #1a1a1a; color: white; border: none; padding: 12px;
+border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.3s;
 }
+.product-btn:hover { background-color: #d32f2f; }
 
 /* Подвал */
-footer {
-background-color: #1a1a1a;
-color: #888;
-text-align: center;
-padding: 30px;
-margin-top: 50px;
-}
+footer { background-color: #1a1a1a; color: #888; text-align: center; padding: 30px; }
 
-/* Адаптив для телефонов */
 @media (max-width: 768px) {
-header {
-flex-direction: column;
-gap: 15px;
-}
-nav ul {
-gap: 15px;
-flex-wrap: wrap;
-justify-content: center;
-}
-.auto-type-toggle {
-flex-direction: column;
-}
-.hero h1 {
-font-size: 28px;
-}
+header { flex-direction: column; gap: 15px; }
+.hero h1 { font-size: 28px; }
 }
 </style>
 </head>
 <body>
 
-<!-- Шапка сайта -->
 <header>
 <div class="logo-container">
-<!-- Сюда вставляется ваш логотип (файл должен называться logo.png) -->
 <img src="logo.png" alt="China Parts Logo" class="logo-img">
 <div class="site-title">CHINA <span>PARTS</span></div>
 </div>
 <nav>
 <ul>
 <li><a href="#">Главная</a></li>
-<li><a href="#">Каталог</a></li>
+<li><a href="#catalog">Каталог</a></li>
 <li><a href="#">Доставка</a></li>
 <li><a href="#">Контакты</a></li>
 </ul>
 </nav>
 </header>
 
-<!-- Баннер -->
 <section class="hero">
-<h1>Запчасти для авто из Китая</h1>
-<p>Оригинальные детали и качественные аналоги. Быстрая доставка по всей России.</p>
+<h1>Фильтры для китайских авто</h1>
+<p>Подберите нужный фильтр по марке и модели вашего автомобиля</p>
 </section>
 
 <!-- Блок подбора -->
 <section class="selector-section">
-<!-- Переключатель Легковые / Грузовые -->
 <div class="auto-type-toggle">
-<button class="type-btn active" onclick="setAutoType('passenger', this)">
-🚗 Легковые авто
-</button>
-<button class="type-btn" onclick="setAutoType('truck', this)">
-🚚 Грузовые авто
-</button>
+<button class="type-btn active" onclick="setAutoType('passenger', this)">🚗 Легковые авто</button>
+<button class="type-btn" onclick="setAutoType('truck', this)">🚚 Грузовые авто</button>
 </div>
 
-<!-- Фильтры -->
 <div class="filters">
 <div class="filter-group">
 <label>Марка авто</label>
-<select id="brandSelect">
-<option value="">Выберите марку</option>
-<option value="chery">Chery</option>
-<option value="haval">Haval</option>
-<option value="geely">Geely</option>
-<option value="exeed">Exeed</option>
+<select id="brandSelect" onchange="updateModels()">
+<option value="">Все марки</option>
+<!-- Марки подгрузятся через JS -->
 </select>
 </div>
 
 <div class="filter-group">
 <label>Модель</label>
 <select id="modelSelect">
-<option value="">Сначала выберите марку</option>
+<option value="">Все модели</option>
 </select>
 </div>
 
 <div class="filter-group">
-<label>Категория запчасти</label>
-<select>
-<option value="">Все категории</option>
-<option value="engine">Двигатель</option>
-<option value="suspension">Подвеска</option>
-<option value="brakes">Тормозная система</option>
-<option value="body">Кузовные детали</option>
-<option value="filters">Фильтры</option>
+<label>Тип фильтра</label>
+<select id="filterTypeSelect">
+<option value="">Все фильтры</option>
+<option value="oil">Масляный</option>
+<option value="air">Воздушный</option>
+<option value="fuel">Топливный</option>
 </select>
 </div>
-
-<div class="filter-group">
-<label>Поиск по названию</label>
-<input type="text" placeholder="Например: масляный фильтр">
-</div>
 </div>
 
-<!-- Кнопка поиска -->
-<button class="search-btn" onclick="alert('Функция каталога находится в разработке! Скоро здесь появится список запчастей.')">
-Найти запчасти
+<button class="search-btn" onclick="filterProducts()">
+Показать запчасти
 </button>
 </section>
 
-<!-- Преимущества -->
-<section class="features">
-<div class="feature-card">
-<h3>✅ Оригинал и аналоги</h3>
-<p>Работаем только с проверенными поставщиками и брендами.</p>
-</div>
-<div class="feature-card">
-<h3>🚀 Быстрая доставка</h3>
-<p>Отправляем заказы в день оплаты по всей стране.</p>
-</div>
-<div class="feature-card">
-<h3>🛠️ Гарантия качества</h3>
-<p>На все детали предоставляется гарантия от производителя.</p>
+<!-- Каталог -->
+<section class="catalog-section" id="catalog">
+<h2 class="catalog-title" id="catalogTitle">Все фильтры</h2>
+<div class="products-grid" id="productsGrid">
+<!-- Карточки товаров будут генерироваться через JS -->
 </div>
 </section>
 
-<!-- Подвал -->
 <footer>
 <p>&copy; 2026 China Parts. Все права защищены.</p>
-<p>Телефон: +7 (999) 123-45-67 | Email: info@chinaparts.ru</p>
 </footer>
 
 <script>
-// Данные для марок и моделей легковых авто
-const passengerCars = {
-"chery": ["Tiggo 4", "Tiggo 7 Pro", "Tiggo 8", "Arrizo 8"],
-"haval": ["Jolion", "F7", "Dargo", "H9"],
-"geely": ["Coolray", "Atlas Pro", "Tugella", "Monjaro"],
-"exeed": ["TXL", "VX", "LX"]
+// ==========================================
+// БАЗА ДАННЫХ (ВАШ КАТАЛОГ)
+// Вы можете добавлять сюда новые машины и фильтры
+// ==========================================
+const database = [
+{ brand: "Haval", model: "Jolion", engine: "1.5 AMT 150 л.с. GW4B15D", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" },
+{ brand: "Haval", model: "M6", engine: "1.5 MT 143 л.с. GW4G15F", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" },
+{ brand: "Chery", model: "Tiggo 7 Pro Max", engine: "1.6 AMT 150 л.с. SQRF4J16", oil: "481H-1012010", air: "T11-1109111", fuel: "T21-8107011" },
+{ brand: "Chery", model: "Tiggo 4 Pro PECT", engine: "1.5 CVT 147 л.с. SQRE4T15C", oil: "481H-1012010", air: "T11-1109111", fuel: "T21-8107011" },
+{ brand: "Chery", model: "Tiggo 7 pro Max PECT", engine: "1.6 AMT SQRE4J16C-177 л.с.", oil: "481H-1012010", air: "T11-1109111", fuel: "T21-8107011" },
+{ brand: "Geely", model: "Coolray", engine: "1.5 AMT 172 л.с. BHE15-EFZ", oil: "4058701", air: "3027101", fuel: "3002501" },
+{ brand: "Geely", model: "Atlas", engine: "1.8 AT 184 л.с. JLE4G18TDB", oil: "1017100", air: "1017100", fuel: "1017100" },
+{ brand: "Omoda", model: "C5 PECT", engine: "1.6 AMT 150 л.с. SQRF4J16", oil: "481H-1012010", air: "T11-1109111", fuel: "T21-8107011" },
+{ brand: "Haval", model: "F7", engine: "1.5 AMT 150 л.с. GW4B15", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" }
+];
+
+// Переменные для фильтров
+let currentAutoType = 'passenger';
+let allProducts = [];
+
+// Инициализация при загрузке страницы
+window.onload = function() {
+initBrands();
+generateProducts(); // Показываем все товары при старте
 };
 
-// Данные для грузовых авто
-const truckCars = {
-"shacman": ["X3000", "F3000", "M3000"],
-"faw": ["J6", "J7"],
-"howo": ["A7", "T7H", "TX"],
-"dongfeng": ["DFH", "Cummins"]
-};
-
-let currentType = 'passenger';
-
-// Функция переключения Легковые / Грузовые
-function setAutoType(type, btn) {
-currentType = type;
-
-// Меняем активную кнопку
-document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-
-// Обновляем список марок
+// Заполняем выпадающий список марок
+function initBrands() {
 const brandSelect = document.getElementById('brandSelect');
-brandSelect.innerHTML = '<option value="">Выберите марку</option>';
+// Получаем уникальные марки из базы
+const brands = [...new Set(database.map(item => item.brand))].sort();
 
-const cars = type === 'passenger' ? passengerCars : truckCars;
-
-for (let brand in cars) {
-// Делаем первую букву заглавной
-let brandName = brand.charAt(0).toUpperCase() + brand.slice(1);
-brandSelect.innerHTML += `<option value="${brand}">${brandName}</option>`;
+brandSelect.innerHTML = '<option value="">Все марки</option>';
+brands.forEach(brand => {
+brandSelect.innerHTML += `<option value="${brand}">${brand}</option>`;
+});
 }
 
-// Сбрасываем список моделей
-document.getElementById('modelSelect').innerHTML = '<option value="">Сначала выберите марку</option>';
-}
-
-// Функция обновления моделей при выборе марки
-document.getElementById('brandSelect').addEventListener('change', function() {
-const brand = this.value;
+// Обновляем модели при выборе марки
+function updateModels() {
+const brand = document.getElementById('brandSelect').value;
 const modelSelect = document.getElementById('modelSelect');
-modelSelect.innerHTML = '<option value="">Выберите модель</option>';
+
+modelSelect.innerHTML = '<option value="">Все модели</option>';
 
 if (brand) {
-const cars = currentType === 'passenger' ? passengerCars : truckCars;
-const models = cars[brand];
-
+// Находим все модели для выбранной марки
+const models = [...new Set(database.filter(item => item.brand === brand).map(item => item.model))].sort();
 models.forEach(model => {
 modelSelect.innerHTML += `<option value="${model}">${model}</option>`;
 });
-} else {
-modelSelect.innerHTML = '<option value="">Сначала выберите марку</option>';
 }
+}
+
+// Главная функция фильтрации и отрисовки
+function filterProducts() {
+const brand = document.getElementById('brandSelect').value;
+const model = document.getElementById('modelSelect').value;
+const filterType = document.getElementById('filterTypeSelect').value;
+
+// Фильтруем базу данных
+let filteredData = database;
+
+if (brand) filteredData = filteredData.filter(item => item.brand === brand);
+if (model) filteredData = filteredData.filter(item => item.model === model);
+
+// Если выбран конкретный тип фильтра (например, масляный), показываем только его
+if (filterType === 'oil' || filterType === 'air' || filterType === 'fuel') {
+// Отрисовываем карточки только для конкретного типа
+renderSpecificFilter(filteredData, filterType);
+} else {
+// Иначе показываем все три фильтра для выбранных машин
+generateProducts(filteredData);
+}
+}
+
+// Функция для отрисовки всех фильтров (по 3 штуки на каждую машину)
+function generateProducts(data = database) {
+const grid = document.getElementById('productsGrid');
+grid.innerHTML = ''; // Очищаем
+
+document.getElementById('catalogTitle').innerText = "Все фильтры (" + data.length + " авто)";
+
+data.forEach(car => {
+// Масляный
+if(car.oil) grid.innerHTML += createCard(car, 'Масляный фильтр', car.oil);
+// Воздушный
+if(car.air) grid.innerHTML += createCard(car, 'Воздушный фильтр', car.air);
+// Топливный
+if(car.fuel) grid.innerHTML += createCard(car, 'Топливный фильтр', car.fuel);
 });
+}
+
+// Функция для отрисовки конкретного типа (когда выбран фильтр в меню)
+function renderSpecificFilter(data, type) {
+const grid = document.getElementById('productsGrid');
+grid.innerHTML = '';
+
+let typeName = type === 'oil' ? 'Масляные' : (type === 'air' ? 'Воздушные' : 'Топливные');
+document.getElementById('catalogTitle').innerText = typeName + " фильтры (" + data.length + " авто)";
+
+data.forEach(car => {
+if(type === 'oil' && car.oil) grid.innerHTML += createCard(car, 'Масляный фильтр', car.oil);
+if(type === 'air' && car.air) grid.innerHTML += createCard(car, 'Воздушный фильтр', car.air);
+if(type === 'fuel' && car.fuel) grid.innerHTML += createCard(car, 'Топливный фильтр', car.fuel);
+});
+}
+
+// Шаблон карточки товара
+function createCard(car, filterName, article) {
+return `
+<div class="product-card">
+<div class="product-info">
+<div class="product-category">${car.brand} / ${car.model}</div>
+<div class="product-title">${filterName}</div>
+<div class="product-details">
+<strong>Двигатель:</strong> ${car.engine}
+</div>
+<div class="product-article">
+Артикул: <strong>${article}</strong>
+</div>
+<button class="product-btn" onclick="alert('Товар добавлен в корзину!')">В корзину</button>
+</div>
+</div>
+`;
+}
+
+// Заглушка для переключения легковые/грузовые
+function setAutoType(type, btn) {
+currentAutoType = type;
+document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+// Пока грузовых в базе нет, просто очищаем
+if(type === 'truck') {
+document.getElementById('productsGrid').innerHTML = '<h3 style="text-align:center; grid-column: 1/-1;">Каталог грузовых фильтров в разработке...</h3>';
+} else {
+generateProducts();
+}
+}
 </script>
 </body>
 </html>
