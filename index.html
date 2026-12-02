@@ -256,9 +256,19 @@ font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s, tra
 footer { background-color: var(--dark); color: #8a8a8a; text-align: center; padding: 28px; font-size: 13px; }
 
 @media (max-width: 768px) {
-header { flex-direction: column; gap: 14px; padding: 16px 20px; }
-.header-search { width: 100%; max-width: none; margin: 0; }
-nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
+header {
+display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+grid-template-areas: "logo . auth" "search search search" "nav nav cart";
+gap: 12px 14px; padding: 14px 16px;
+}
+.logo-container { grid-area: logo; }
+.site-title { font-size: 16px; letter-spacing: 1px; }
+.auth-btn { grid-area: auth; justify-self: end; max-width: 46vw; }
+.header-search { grid-area: search; width: 100%; max-width: none; margin: 0; }
+nav { grid-area: nav; }
+nav ul { gap: 14px; flex-wrap: wrap; justify-content: flex-start; }
+nav a { font-size: 13.5px; }
+.cart-btn { grid-area: cart; justify-self: end; width: auto; }
 .hero { padding: 40px 18px 52px; }
 .hero h1 { font-size: 24px; }
 .hero p { font-size: 14px; }
@@ -267,8 +277,6 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 .catalog-title { font-size: 20px; margin-bottom: 24px; }
 .type-btn { flex: 1 1 45%; }
 .products-grid { gap: 16px; }
-.cart-btn { justify-content: center; }
-.auth-btn { flex: 1 1 auto; text-align: center; }
 .modal-panel { width: 100%; }
 .cart-panel { width: 100%; max-width: none; }
 }
