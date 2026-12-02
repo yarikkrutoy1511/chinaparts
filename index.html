@@ -61,6 +61,32 @@ transition: background-color 0.3s; text-transform: uppercase;
 }
 .search-btn:hover { background-color: #d32f2f; }
 
+/* Поиск в шапке */
+.header-search { flex: 1 1 auto; max-width: 440px; margin: 0 30px; }
+.header-search input {
+width: 100%; padding: 11px 18px; font-size: 15px; border-radius: 22px;
+border: 1px solid #3a3a3a; background-color: #262626; color: #fff;
+}
+.header-search input::placeholder { color: #8d8d8d; }
+.header-search input:focus { border-color: #ffca28; background-color: #2e2e2e; }
+
+/* Кнопка «Показать ещё» */
+.show-more-wrap { text-align: center; margin-top: 35px; }
+.show-more-btn {
+background: none; border: 2px solid #d32f2f; color: #d32f2f;
+padding: 13px 34px; font-size: 16px; font-weight: 700; border-radius: 8px;
+cursor: pointer; transition: all 0.3s;
+}
+.show-more-btn:hover { background-color: #d32f2f; color: white; }
+
+/* Пустое состояние каталога */
+.empty-state {
+grid-column: 1 / -1; text-align: center; padding: 50px 20px;
+background-color: white; border-radius: 12px; border: 2px dashed #ddd;
+}
+.empty-state h3 { font-size: 22px; margin-bottom: 10px; color: #1a1a1a; }
+.empty-state p { color: #666; max-width: 520px; margin: 0 auto; line-height: 1.5; }
+
 /* Каталог товаров */
 .catalog-section { max-width: 1200px; margin: 0 auto 60px; padding: 0 20px; }
 .catalog-title { text-align: center; font-size: 32px; margin-bottom: 40px; color: #1a1a1a; }
@@ -93,8 +119,13 @@ border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.
 footer { background-color: #1a1a1a; color: #888; text-align: center; padding: 30px; }
 
 @media (max-width: 768px) {
-header { flex-direction: column; gap: 15px; }
+header { flex-direction: column; gap: 12px; }
 .hero h1 { font-size: 28px; }
+.header-search { width: 100%; max-width: none; margin: 0; }
+.auto-type-toggle { gap: 10px; }
+.type-btn { flex: 1 1 45%; padding: 12px 10px; font-size: 15px; }
+.catalog-section { padding: 0 12px; }
+.selector-section { padding: 22px 16px; }
 }
 </style>
 </head>
@@ -105,6 +136,9 @@ header { flex-direction: column; gap: 15px; }
 <img src="logo.png" alt="China Parts Logo" class="logo-img">
 <div class="site-title">CHINA <span>PARTS</span></div>
 </div>
+<form class="header-search" role="search" onsubmit="return doSearch(event)">
+<input type="search" id="searchInput" placeholder="Марка, модель или артикул" autocomplete="off" aria-label="Поиск по каталогу" oninput="onSearchInput(this.value)">
+</form>
 <nav>
 <ul>
 <li><a href="#">Главная</a></li>
@@ -123,8 +157,10 @@ header { flex-direction: column; gap: 15px; }
 <!-- Блок подбора -->
 <section class="selector-section">
 <div class="auto-type-toggle">
-<button class="type-btn active" onclick="setAutoType('passenger', this)">🚗 Легковые авто</button>
-<button class="type-btn" onclick="setAutoType('truck', this)">🚚 Грузовые авто</button>
+<button class="type-btn active" onclick="setAutoType('passenger', this)">🚗 Легковые</button>
+<button class="type-btn" onclick="setAutoType('howo', this)">🚚 HOWO</button>
+<button class="type-btn" onclick="setAutoType('shacman', this)">🚚 Shacman</button>
+<button class="type-btn" onclick="setAutoType('faw', this)">🚚 FAW</button>
 </div>
 
 <div class="filters">
@@ -165,6 +201,7 @@ header { flex-direction: column; gap: 15px; }
 <div class="products-grid" id="productsGrid">
 <!-- Карточки товаров будут генерироваться через JS -->
 </div>
+<div class="show-more-wrap" id="showMoreWrap"></div>
 </section>
 
 <footer>
@@ -188,20 +225,23 @@ const database = [
 { brand: "Haval", model: "F7", engine: "1.5 AMT 150 л.с. GW4B15", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" }
 ];
 
-// Переменные для фильтров
+// Состояние
 let currentAutoType = 'passenger';
-let allProducts = [];
+let searchQuery = '';
+let visibleCount = 6;
+const PAGE_SIZE = 6;
+const TRUCK_BRANDS = { howo: 'HOWO', shacman: 'Shacman', faw: 'FAW' };
+const TYPE_LABELS = { oil: 'Масляные фильтры', air: 'Воздушные фильтры', fuel: 'Топливные фильтры' };
 
 // Инициализация при загрузке страницы
 window.onload = function() {
 initBrands();
-generateProducts(); // Показываем все товары при старте
+renderCatalog();
 };
 
 // Заполняем выпадающий список марок
 function initBrands() {
 const brandSelect = document.getElementById('brandSelect');
-// Получаем уникальные марки из базы
 const brands = [...new Set(database.map(item => item.brand))].sort();
 
 brandSelect.innerHTML = '<option value="">Все марки</option>';
@@ -216,68 +256,135 @@ const brand = document.getElementById('brandSelect').value;
 const modelSelect = document.getElementById('modelSelect');
 
 modelSelect.innerHTML = '<option value="">Все модели</option>';
+if (!brand) return;
 
-if (brand) {
-// Находим все модели для выбранной марки
 const models = [...new Set(database.filter(item => item.brand === brand).map(item => item.model))].sort();
 models.forEach(model => {
 modelSelect.innerHTML += `<option value="${model}">${model}</option>`;
 });
 }
+
+// Нормализация строки: без регистра, пробелов и дефисов
+function normalize(value) {
+return String(value || '').toLowerCase().replace(/[\s\-_.]/g, '');
 }
 
-// Главная функция фильтрации и отрисовки
-function filterProducts() {
+// Отбор машин по марке, модели и строке поиска
+function getFilteredData() {
 const brand = document.getElementById('brandSelect').value;
 const model = document.getElementById('modelSelect').value;
+let data = database;
+
+if (brand) data = data.filter(item => item.brand === brand);
+if (model) data = data.filter(item => item.model === model);
+
+const query = normalize(searchQuery);
+if (query) {
+data = data.filter(car => {
+const haystack = normalize([car.brand, car.model, car.engine, car.oil, car.air, car.fuel].join(' '));
+return haystack.indexOf(query) !== -1;
+});
+}
+
+return data;
+}
+
+// Собираем карточки под выбранный тип фильтра
+function buildCards(data) {
 const filterType = document.getElementById('filterTypeSelect').value;
+const cards = [];
 
-// Фильтруем базу данных
-let filteredData = database;
+data.forEach(car => {
+if ((!filterType || filterType === 'oil') && car.oil) {
+cards.push({ car: car, name: 'Масляный фильтр', article: car.oil });
+}
+if ((!filterType || filterType === 'air') && car.air) {
+cards.push({ car: car, name: 'Воздушный фильтр', article: car.air });
+}
+if ((!filterType || filterType === 'fuel') && car.fuel) {
+cards.push({ car: car, name: 'Топливный фильтр', article: car.fuel });
+}
+});
 
-if (brand) filteredData = filteredData.filter(item => item.brand === brand);
-if (model) filteredData = filteredData.filter(item => item.model === model);
+return cards;
+}
 
-// Если выбран конкретный тип фильтра (например, масляный), показываем только его
-if (filterType === 'oil' || filterType === 'air' || filterType === 'fuel') {
-// Отрисовываем карточки только для конкретного типа
-renderSpecificFilter(filteredData, filterType);
+// Склонение существительных после числительных
+function plural(count, one, few, many) {
+const n10 = count % 10;
+const n100 = count % 100;
+if (n10 === 1 && n100 !== 11) return one;
+if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+return many;
+}
+
+// Отрисовка каталога: сначала PAGE_SIZE карточек, остальное — по кнопке
+function renderCatalog() {
+const grid = document.getElementById('productsGrid');
+const wrap = document.getElementById('showMoreWrap');
+const title = document.getElementById('catalogTitle');
+
+// Грузовые марки: данных пока нет
+if (currentAutoType !== 'passenger') {
+const name = TRUCK_BRANDS[currentAutoType];
+grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы фильтров для ' + name + '. Напишите нам модель и VIN — подберём вручную.</p></div>';
+wrap.innerHTML = '';
+title.innerText = 'Фильтры для ' + name;
+return;
+}
+
+const data = getFilteredData();
+const cards = buildCards(data);
+
+if (!cards.length) {
+grid.innerHTML = '<div class="empty-state"><h3>Ничего не нашлось</h3><p>Попробуйте другую марку, модель или артикул.</p></div>';
+wrap.innerHTML = '';
+title.innerText = 'Ничего не найдено';
+return;
+}
+
+grid.innerHTML = cards.slice(0, visibleCount).map(card => createCard(card.car, card.name, card.article)).join('');
+
+if (cards.length > visibleCount) {
+const left = cards.length - visibleCount;
+wrap.innerHTML = '<button class="show-more-btn" onclick="showMore()">Показать ещё ' + left + '</button>';
 } else {
-// Иначе показываем все три фильтра для выбранных машин
-generateProducts(filteredData);
-}
+wrap.innerHTML = '';
 }
 
-// Функция для отрисовки всех фильтров (по 3 штуки на каждую машину)
-function generateProducts(data = database) {
-const grid = document.getElementById('productsGrid');
-grid.innerHTML = ''; // Очищаем
-
-document.getElementById('catalogTitle').innerText = "Все фильтры (" + data.length + " авто)";
-
-data.forEach(car => {
-// Масляный
-if(car.oil) grid.innerHTML += createCard(car, 'Масляный фильтр', car.oil);
-// Воздушный
-if(car.air) grid.innerHTML += createCard(car, 'Воздушный фильтр', car.air);
-// Топливный
-if(car.fuel) grid.innerHTML += createCard(car, 'Топливный фильтр', car.fuel);
-});
+const filterType = document.getElementById('filterTypeSelect').value;
+const heading = TYPE_LABELS[filterType] || 'Все фильтры';
+title.innerText = heading + ' — ' + cards.length + ' ' + plural(cards.length, 'позиция', 'позиции', 'позиций') + ', ' + data.length + ' авто';
 }
 
-// Функция для отрисовки конкретного типа (когда выбран фильтр в меню)
-function renderSpecificFilter(data, type) {
-const grid = document.getElementById('productsGrid');
-grid.innerHTML = '';
+// Кнопка «Показать запчасти»
+function filterProducts() {
+visibleCount = PAGE_SIZE;
+renderCatalog();
+document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
-let typeName = type === 'oil' ? 'Масляные' : (type === 'air' ? 'Воздушные' : 'Топливные');
-document.getElementById('catalogTitle').innerText = typeName + " фильтры (" + data.length + " авто)";
+// Показать ещё
+function showMore() {
+visibleCount += PAGE_SIZE;
+renderCatalog();
+}
 
-data.forEach(car => {
-if(type === 'oil' && car.oil) grid.innerHTML += createCard(car, 'Масляный фильтр', car.oil);
-if(type === 'air' && car.air) grid.innerHTML += createCard(car, 'Воздушный фильтр', car.air);
-if(type === 'fuel' && car.fuel) grid.innerHTML += createCard(car, 'Топливный фильтр', car.fuel);
-});
+// Поиск по каталогу
+function onSearchInput(value) {
+searchQuery = value;
+if (value && currentAutoType !== 'passenger') {
+const firstBtn = document.querySelector('.type-btn');
+if (firstBtn) setAutoType('passenger', firstBtn);
+}
+visibleCount = PAGE_SIZE;
+renderCatalog();
+}
+
+function doSearch(event) {
+if (event) event.preventDefault();
+filterProducts();
+return false;
 }
 
 // Шаблон карточки товара
@@ -299,18 +406,26 @@ return `
 `;
 }
 
-// Заглушка для переключения легковые/грузовые
+// Переключение категории: легковые / грузовые марки
 function setAutoType(type, btn) {
 currentAutoType = type;
+
 document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-// Пока грузовых в базе нет, просто очищаем
-if(type === 'truck') {
-document.getElementById('productsGrid').innerHTML = '<h3 style="text-align:center; grid-column: 1/-1;">Каталог грузовых фильтров в разработке...</h3>';
-} else {
-generateProducts();
+if (btn) btn.classList.add('active');
+
+// Блок подбора марки и модели нужен только для легковых
+const filters = document.querySelector('.filters');
+if (filters) filters.style.display = (type === 'passenger') ? 'grid' : 'none';
+
+if (type === 'passenger') {
+document.getElementById('brandSelect').value = '';
+updateModels();
 }
+
+visibleCount = PAGE_SIZE;
+renderCatalog();
 }
+
 </script>
 </body>
 </html>
