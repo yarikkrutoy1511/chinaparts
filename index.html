@@ -136,6 +136,64 @@ background-color: var(--surface); border-radius: 12px; border: 1px dashed var(--
 .empty-state h3 { font-size: 19px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
 .empty-state p { color: var(--muted); font-size: 14px; max-width: 480px; margin: 0 auto; line-height: 1.55; }
 
+/* Корзина */
+.cart-btn {
+display: inline-flex; align-items: center; gap: 8px;
+background: none; border: 1px solid #3a3a3a; color: #e0e0e0;
+padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer;
+transition: border-color 0.2s, color 0.2s;
+}
+.cart-btn:hover { border-color: #d8b06a; color: #d8b06a; }
+.cart-count {
+min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+background-color: var(--accent); color: white; font-size: 12px; font-weight: 700;
+display: inline-flex; align-items: center; justify-content: center;
+}
+.cart-count.is-empty { background-color: #4a4a4a; }
+
+.cart-overlay {
+position: fixed; inset: 0; background-color: rgba(20,20,20,0.45);
+display: none; justify-content: flex-end; z-index: 2000;
+}
+.cart-overlay.open { display: flex; }
+.cart-panel {
+width: 380px; max-width: 92vw; height: 100%; background-color: var(--surface);
+display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.15);
+}
+.cart-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.cart-head h3 { font-size: 17px; font-weight: 700; }
+.cart-close { background: none; border: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
+.cart-close:hover { color: var(--accent); }
+.cart-items { flex: 1; overflow-y: auto; padding: 6px 20px; }
+.cart-empty { color: var(--muted); font-size: 14px; text-align: center; margin-top: 40px; line-height: 1.7; }
+.cart-item { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cart-item-main { flex: 1; min-width: 0; }
+.cart-item-title { font-size: 14.5px; font-weight: 600; }
+.cart-item-sub { font-size: 13px; color: var(--muted); }
+.cart-item-article { font-size: 12.5px; color: #8a8a8a; font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+.cart-item-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.qty-btn, .cart-remove {
+width: 28px; height: 28px; border: 1px solid var(--line); background: none;
+border-radius: 6px; cursor: pointer; color: var(--ink); font-size: 15px; line-height: 1;
+}
+.qty-btn:hover, .cart-remove:hover { border-color: var(--accent); color: var(--accent); }
+.qty-value { min-width: 18px; text-align: center; font-size: 14px; }
+.cart-foot { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; gap: 10px; }
+.cart-clear, .cart-copy {
+flex: 1; padding: 11px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.cart-clear { background: none; border: 1px solid var(--line); color: var(--muted); }
+.cart-clear:hover { border-color: var(--accent); color: var(--accent); }
+.cart-copy { background-color: var(--accent); border: 1px solid var(--accent); color: white; }
+.cart-copy:hover { background-color: var(--accent-dark); }
+
+.cart-toast {
+position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
+background-color: var(--dark); color: white; padding: 11px 22px; border-radius: 999px;
+font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 3000;
+}
+.cart-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
 /* Подвал */
 footer { background-color: var(--dark); color: #8a8a8a; text-align: center; padding: 28px; font-size: 13px; }
 
@@ -151,6 +209,8 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 .catalog-title { font-size: 20px; margin-bottom: 24px; }
 .type-btn { flex: 1 1 45%; }
 .products-grid { gap: 16px; }
+.cart-btn { width: 100%; justify-content: center; }
+.cart-panel { width: 100%; max-width: none; }
 }
 </style>
 </head>
@@ -172,6 +232,9 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 <li><a href="#">Контакты</a></li>
 </ul>
 </nav>
+<button class="cart-btn" onclick="openCart()" aria-label="Открыть корзину">
+🛒 <span>Корзина</span> <span class="cart-count is-empty" id="cartCount">0</span>
+</button>
 </header>
 
 <section class="hero">
@@ -240,6 +303,22 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 <p>&copy; 2026 China Parts. Все права защищены.</p>
 </footer>
 
+<!-- Корзина -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart(event)">
+<div class="cart-panel" onclick="event.stopPropagation()">
+<div class="cart-head">
+<h3>Корзина</h3>
+<button class="cart-close" onclick="closeCart()" aria-label="Закрыть">×</button>
+</div>
+<div class="cart-items" id="cartItems"></div>
+<div class="cart-foot">
+<button class="cart-clear" onclick="clearCart()">Очистить</button>
+<button class="cart-copy" onclick="copyCart()">Скопировать список</button>
+</div>
+</div>
+</div>
+<div class="cart-toast" id="cartToast"></div>
+
 <script>
 // ==========================================
 // БАЗА ДАННЫХ (ВАШ КАТАЛОГ)
@@ -281,6 +360,7 @@ const FILTER_TYPES = ['oil', 'air', 'fuel'];
 window.onload = function() {
 initBrands();
 renderCatalog();
+initCart();
 };
 
 // Заполняем выпадающий список марок
@@ -355,15 +435,6 @@ cards.push({ car: car, name: 'Топливный фильтр', article: car.fue
 return cards;
 }
 
-// Склонение существительных после числительных
-function plural(count, one, few, many) {
-const n10 = count % 10;
-const n100 = count % 100;
-if (n10 === 1 && n100 !== 11) return one;
-if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
-return many;
-}
-
 // Отрисовка каталога: сначала PAGE_SIZE карточек, остальное — по кнопке
 function renderCatalog() {
 const grid = document.getElementById('productsGrid');
@@ -377,8 +448,8 @@ if (!cards.length) {
 const brand = document.getElementById('brandSelect').value;
 if (currentAutoType === 'truck') {
 const name = brand || 'грузовых';
-grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы фильтров для грузовых авто. Напишите модель и VIN — подберём вручную.</p></div>';
-title.innerText = 'Фильтры для ' + name;
+grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы запчастей для грузовых авто. Напишите модель и VIN — подберём вручную.</p></div>';
+title.innerText = 'Популярные запчасти для ' + name;
 } else {
 const selected = document.getElementById('filterTypeSelect').value;
 if (selected && TYPE_LABELS[selected] && FILTER_TYPES.indexOf(selected) === -1) {
@@ -406,7 +477,7 @@ const filterType = document.getElementById('filterTypeSelect').value;
 const heading = searchQuery
 ? 'Результаты поиска'
 : (TYPE_LABELS[filterType] || 'Популярные запчасти');
-title.innerText = heading + ' — ' + cards.length + ' ' + plural(cards.length, 'позиция', 'позиции', 'позиций') + ', ' + data.length + ' авто';
+title.innerText = heading;
 }
 
 // Кнопка «Показать запчасти»
@@ -452,7 +523,7 @@ return `
 <div class="product-article">
 Артикул: <strong>${article}</strong>
 </div>
-<button class="product-btn" onclick="alert('Товар добавлен в корзину!')">В корзину</button>
+<button class="product-btn" data-article="${article}" data-name="${filterName}" data-brand="${car.brand}" data-model="${car.model}">В корзину</button>
 </div>
 </div>
 `;
@@ -473,6 +544,184 @@ updateModels();
 visibleCount = PAGE_SIZE;
 renderCatalog();
 }
+// ==========================================
+// КОРЗИНА
+// ==========================================
+const CART_KEY = 'chinaparts_cart_v1';
+let cart = [];
+let toastTimer = null;
+
+function loadCart() {
+try {
+const raw = window.localStorage.getItem(CART_KEY);
+const parsed = raw ? JSON.parse(raw) : [];
+cart = Array.isArray(parsed) ? parsed : [];
+} catch (error) {
+cart = [];
+}
+}
+
+function saveCart() {
+try {
+window.localStorage.setItem(CART_KEY, JSON.stringify(cart));
+} catch (error) {}
+}
+
+function cartTotalQty() {
+return cart.reduce(function(sum, item) { return sum + item.qty; }, 0);
+}
+
+function updateCartBadge() {
+const badge = document.getElementById('cartCount');
+if (!badge) return;
+const total = cartTotalQty();
+badge.innerText = total;
+if (total === 0) badge.classList.add('is-empty');
+else badge.classList.remove('is-empty');
+}
+
+function initCart() {
+loadCart();
+updateCartBadge();
+renderCart();
+
+const grid = document.getElementById('productsGrid');
+if (grid) {
+grid.addEventListener('click', function(event) {
+const btn = event.target.closest('.product-btn');
+if (btn) addToCart(btn);
+});
+}
+
+document.addEventListener('keydown', function(event) {
+if (event.key === 'Escape') closeCart();
+});
+}
+
+function addToCart(button) {
+const article = button.getAttribute('data-article') || '';
+const name = button.getAttribute('data-name') || 'Запчасть';
+const brand = button.getAttribute('data-brand') || '';
+const model = button.getAttribute('data-model') || '';
+
+let found = null;
+for (let i = 0; i < cart.length; i++) {
+if (cart[i].article === article && cart[i].brand === brand && cart[i].model === model) {
+found = cart[i];
+break;
+}
+}
+
+if (found) found.qty += 1;
+else cart.push({ article: article, name: name, brand: brand, model: model, qty: 1 });
+
+saveCart();
+updateCartBadge();
+renderCart();
+showToast('Добавлено в корзину');
+}
+
+function renderCart() {
+const box = document.getElementById('cartItems');
+if (!box) return;
+
+if (!cart.length) {
+box.innerHTML = '<p class="cart-empty">Корзина пока пуста.<br>Добавьте запчасти из каталога.</p>';
+return;
+}
+
+box.innerHTML = cart.map(function(item, index) {
+return '<div class="cart-item">' +
+'<div class="cart-item-main">' +
+'<div class="cart-item-title">' + item.name + '</div>' +
+'<div class="cart-item-sub">' + item.brand + ' ' + item.model + '</div>' +
+'<div class="cart-item-article">Артикул: ' + item.article + '</div>' +
+'</div>' +
+'<div class="cart-item-controls">' +
+'<button class="qty-btn" onclick="changeQty(' + index + ', -1)" aria-label="Меньше">−</button>' +
+'<span class="qty-value">' + item.qty + '</span>' +
+'<button class="qty-btn" onclick="changeQty(' + index + ', 1)" aria-label="Больше">+</button>' +
+'<button class="cart-remove" onclick="removeFromCart(' + index + ')" aria-label="Удалить">×</button>' +
+'</div>' +
+'</div>';
+}).join('');
+}
+
+function changeQty(index, delta) {
+if (!cart[index]) return;
+cart[index].qty += delta;
+if (cart[index].qty < 1) cart.splice(index, 1);
+saveCart();
+updateCartBadge();
+renderCart();
+}
+
+function removeFromCart(index) {
+if (!cart[index]) return;
+cart.splice(index, 1);
+saveCart();
+updateCartBadge();
+renderCart();
+}
+
+function clearCart() {
+if (!cart.length) {
+showToast('Корзина уже пуста');
+return;
+}
+cart = [];
+saveCart();
+updateCartBadge();
+renderCart();
+showToast('Корзина очищена');
+}
+
+function copyCart() {
+if (!cart.length) {
+showToast('Корзина пуста');
+return;
+}
+
+const lines = cart.map(function(item) {
+return item.name + ' — ' + item.brand + ' ' + item.model + ', артикул ' + item.article + ', ' + item.qty + ' шт.';
+});
+const text = 'Заказ China Parts:' + String.fromCharCode(10) + lines.join(String.fromCharCode(10));
+
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function() {
+showToast('Список скопирован');
+}, function() {
+showToast('Не удалось скопировать');
+});
+} else {
+showToast('Копирование не поддерживается браузером');
+}
+}
+
+function openCart() {
+const overlay = document.getElementById('cartOverlay');
+if (!overlay) return;
+overlay.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+
+function closeCart(event) {
+const overlay = document.getElementById('cartOverlay');
+if (!overlay) return;
+if (event && event.target && !event.target.classList.contains('cart-overlay')) return;
+overlay.classList.remove('open');
+document.body.style.overflow = '';
+}
+
+function showToast(message) {
+const toast = document.getElementById('cartToast');
+if (!toast) return;
+toast.innerText = message;
+toast.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 1800);
+}
+
 </script>
 </body>
 </html>
