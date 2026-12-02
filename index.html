@@ -195,7 +195,7 @@ header { flex-direction: column; gap: 12px; }
 
 <!-- Каталог -->
 <section class="catalog-section" id="catalog">
-<h2 class="catalog-title" id="catalogTitle">Все фильтры</h2>
+<h2 class="catalog-title" id="catalogTitle">Популярные запчасти</h2>
 <div class="products-grid" id="productsGrid">
 <!-- Карточки товаров будут генерироваться через JS -->
 </div>
@@ -352,7 +352,9 @@ wrap.innerHTML = '';
 }
 
 const filterType = document.getElementById('filterTypeSelect').value;
-const heading = TYPE_LABELS[filterType] || 'Все фильтры';
+const heading = searchQuery
+? 'Результаты поиска'
+: (TYPE_LABELS[filterType] || 'Популярные запчасти');
 title.innerText = heading + ' — ' + cards.length + ' ' + plural(cards.length, 'позиция', 'позиции', 'позиций') + ', ' + data.length + ' авто';
 }
 
