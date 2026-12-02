@@ -91,6 +91,21 @@ border: 1px solid #3a3a3a; background-color: #2c2c2c; color: #f0f0f0;
 .header-search input::placeholder { color: #8a8a8a; }
 .header-search input:focus { border-color: #7d6d55; background-color: #303030; }
 
+.header-search { position: relative; }
+.search-suggest {
+position: absolute; top: 46px; left: 0; right: 0; display: none;
+background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+box-shadow: 0 12px 30px rgba(0,0,0,0.12); max-height: 320px; overflow-y: auto; z-index: 1500;
+}
+.search-suggest.open { display: block; }
+.suggest-item {
+padding: 9px 14px; font-size: 13.5px; cursor: pointer; color: var(--ink);
+display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+}
+.suggest-item:hover, .suggest-item.active { background-color: #f4f2ee; }
+.suggest-kind { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; flex-shrink: 0; }
+.suggest-empty { padding: 11px 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
 /* Каталог товаров */
 .catalog-section { max-width: 1120px; margin: 0 auto 80px; padding: 0 24px; }
 .catalog-title { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 32px; color: var(--ink); }
@@ -290,7 +305,8 @@ nav a { font-size: 13.5px; }
 <div class="site-title">CHINA <span>PARTS</span></div>
 </div>
 <form class="header-search" role="search" onsubmit="return doSearch(event)">
-<input type="search" id="searchInput" placeholder="Марка, модель или артикул" autocomplete="off" aria-label="Поиск по каталогу" oninput="onSearchInput(this.value)">
+<input type="search" id="searchInput" placeholder="Запчасть, марка, модель или артикул" autocomplete="off" aria-label="Поиск по каталогу" oninput="onSearchInput(this.value)">
+<div class="search-suggest" id="searchSuggest"></div>
 </form>
 <nav>
 <ul>
@@ -340,13 +356,86 @@ nav a { font-size: 13.5px; }
 <option value="oil">Масляный фильтр</option>
 <option value="air">Воздушный фильтр</option>
 <option value="fuel">Топливный фильтр</option>
+<option value="cabin">Салонный фильтр</option>
 </optgroup>
-<optgroup label="Популярные запчасти">
-<option value="pads">Тормозные колодки</option>
+<optgroup label="Двигатель">
 <option value="plugs">Свечи зажигания</option>
+<option value="coil">Катушка зажигания</option>
 <option value="belt">Ремень ГРМ</option>
+<option value="timing_kit">Комплект ГРМ с роликами</option>
+<option value="roller">Натяжной ролик</option>
+<option value="pump">Водяной насос (помпа)</option>
+<option value="thermostat">Термостат</option>
+<option value="gasket">Прокладка ГБЦ</option>
+<option value="valve_cover">Прокладка клапанной крышки</option>
+<option value="oil_seal">Сальники коленвала</option>
+<option value="engine_mount">Подушка двигателя</option>
+<option value="turbo">Турбина</option>
+<option value="throttle">Дроссельная заслонка</option>
+<option value="egr">Клапан EGR</option>
+</optgroup>
+<optgroup label="Тормозная система">
+<option value="pads_front">Тормозные колодки передние</option>
+<option value="pads_rear">Тормозные колодки задние</option>
+<option value="discs">Тормозные диски</option>
+<option value="caliper">Суппорт тормозной</option>
+<option value="brake_hose">Тормозной шланг</option>
+<option value="handbrake_cable">Трос ручника</option>
+<option value="abs_sensor">Датчик ABS</option>
+</optgroup>
+<optgroup label="Подвеска и рулевое">
 <option value="shocks">Амортизаторы</option>
+<option value="springs">Пружины подвески</option>
+<option value="ball_joint">Шаровая опора</option>
+<option value="silent_block">Сайлентблоки</option>
+<option value="stab_link">Стойки стабилизатора</option>
+<option value="tie_rod">Рулевые наконечники</option>
+<option value="tie_rod_ends">Тяги рулевые</option>
+<option value="bearing">Подшипник ступицы</option>
+<option value="cv_joint">ШРУС (граната)</option>
+<option value="cv_boot">Пыльник ШРУС</option>
+<option value="rack">Рулевая рейка</option>
+<option value="subframe_bush">Сайлентблоки подрамника</option>
+</optgroup>
+<optgroup label="Трансмиссия и сцепление">
+<option value="clutch">Комплект сцепления</option>
+<option value="release_bearing">Выжимной подшипник</option>
+<option value="atf_filter">Фильтр АКПП</option>
+<option value="atf_oil">Масло АКПП</option>
+<option value="axle_seal">Сальник привода</option>
+<option value="gear_mount">Подушка КПП</option>
+</optgroup>
+<optgroup label="Кузов и стекло">
 <option value="wiper">Щётки стеклоочистителя</option>
+<option value="mirror">Зеркало боковое</option>
+<option value="headlight">Фара</option>
+<option value="taillight">Фонарь задний</option>
+<option value="bumper">Бампер</option>
+<option value="grille">Решётка радиатора</option>
+<option value="fender">Крыло</option>
+<option value="hood">Капот</option>
+<option value="clips">Клипсы и крепёж</option>
+<option value="molding">Молдинги и накладки</option>
+<option value="windshield">Стекло лобовое</option>
+</optgroup>
+<optgroup label="Электрика">
+<option value="battery">Аккумулятор</option>
+<option value="lamps">Лампы и светодиоды</option>
+<option value="o2_sensor">Датчик кислорода (лямбда)</option>
+<option value="crank_sensor">Датчик коленвала</option>
+<option value="map_sensor">Датчик давления</option>
+<option value="starter">Стартер</option>
+<option value="alternator">Генератор</option>
+<option value="ignition_switch">Замок зажигания</option>
+<option value="relay">Реле и предохранители</option>
+</optgroup>
+<optgroup label="Жидкости и расходники">
+<option value="engine_oil">Моторное масло</option>
+<option value="coolant">Антифриз</option>
+<option value="brake_fluid">Тормозная жидкость</option>
+<option value="washer_fluid">Омывающая жидкость</option>
+<option value="grease">Смазки</option>
+<option value="sealant">Герметики</option>
 </optgroup>
 </select>
 </div>
@@ -463,14 +552,75 @@ const PAGE_SIZE = 6;
 const TRUCK_BRANDS = ['HOWO', 'Shacman', 'FAW'];
 const categoryOf = item => (item.category === 'truck' ? 'truck' : 'passenger');
 const TYPE_LABELS = {
-oil: 'Масляные фильтры',
-air: 'Воздушные фильтры',
-fuel: 'Топливные фильтры',
-pads: 'Тормозные колодки',
+oil: 'Масляный фильтр',
+air: 'Воздушный фильтр',
+fuel: 'Топливный фильтр',
+cabin: 'Салонный фильтр',
 plugs: 'Свечи зажигания',
-belt: 'Ремни ГРМ',
+coil: 'Катушка зажигания',
+belt: 'Ремень ГРМ',
+timing_kit: 'Комплект ГРМ с роликами',
+roller: 'Натяжной ролик',
+pump: 'Водяной насос (помпа)',
+thermostat: 'Термостат',
+gasket: 'Прокладка ГБЦ',
+valve_cover: 'Прокладка клапанной крышки',
+oil_seal: 'Сальники коленвала',
+engine_mount: 'Подушка двигателя',
+turbo: 'Турбина',
+throttle: 'Дроссельная заслонка',
+egr: 'Клапан EGR',
+pads_front: 'Тормозные колодки передние',
+pads_rear: 'Тормозные колодки задние',
+discs: 'Тормозные диски',
+caliper: 'Суппорт тормозной',
+brake_hose: 'Тормозной шланг',
+handbrake_cable: 'Трос ручника',
+abs_sensor: 'Датчик ABS',
 shocks: 'Амортизаторы',
-wiper: 'Щётки стеклоочистителя'
+springs: 'Пружины подвески',
+ball_joint: 'Шаровая опора',
+silent_block: 'Сайлентблоки',
+stab_link: 'Стойки стабилизатора',
+tie_rod: 'Рулевые наконечники',
+tie_rod_ends: 'Тяги рулевые',
+bearing: 'Подшипник ступицы',
+cv_joint: 'ШРУС (граната)',
+cv_boot: 'Пыльник ШРУС',
+rack: 'Рулевая рейка',
+subframe_bush: 'Сайлентблоки подрамника',
+clutch: 'Комплект сцепления',
+release_bearing: 'Выжимной подшипник',
+atf_filter: 'Фильтр АКПП',
+atf_oil: 'Масло АКПП',
+axle_seal: 'Сальник привода',
+gear_mount: 'Подушка КПП',
+wiper: 'Щётки стеклоочистителя',
+mirror: 'Зеркало боковое',
+headlight: 'Фара',
+taillight: 'Фонарь задний',
+bumper: 'Бампер',
+grille: 'Решётка радиатора',
+fender: 'Крыло',
+hood: 'Капот',
+clips: 'Клипсы и крепёж',
+molding: 'Молдинги и накладки',
+windshield: 'Стекло лобовое',
+battery: 'Аккумулятор',
+lamps: 'Лампы и светодиоды',
+o2_sensor: 'Датчик кислорода (лямбда)',
+crank_sensor: 'Датчик коленвала',
+map_sensor: 'Датчик давления',
+starter: 'Стартер',
+alternator: 'Генератор',
+ignition_switch: 'Замок зажигания',
+relay: 'Реле и предохранители',
+engine_oil: 'Моторное масло',
+coolant: 'Антифриз',
+brake_fluid: 'Тормозная жидкость',
+washer_fluid: 'Омывающая жидкость',
+grease: 'Смазки',
+sealant: 'Герметики'
 };
 // Позиции, которые уже есть в базе
 const FILTER_TYPES = ['oil', 'air', 'fuel'];
@@ -573,8 +723,8 @@ title.innerText = 'Популярные запчасти для ' + name;
 } else {
 const selected = document.getElementById('filterTypeSelect').value;
 if (selected && TYPE_LABELS[selected] && FILTER_TYPES.indexOf(selected) === -1) {
-grid.innerHTML = '<div class="empty-state"><h3>' + TYPE_LABELS[selected] + ' — скоро в каталоге</h3><p>Мы формируем каталог этих запчастей. Напишите модель и VIN — подберём и привезём под заказ.</p></div>';
-title.innerText = TYPE_LABELS[selected];
+grid.innerHTML = '<div class="empty-state"><h3>Временно нет в наличии</h3><p>«' + TYPE_LABELS[selected] + '» сейчас нет на складе. Напишите модель и VIN — подберём и привезём под заказ.</p></div>';
+title.innerText = 'Временно нет в наличии';
 } else {
 grid.innerHTML = '<div class="empty-state"><h3>Ничего не нашлось</h3><p>Попробуйте другую марку, модель или артикул.</p></div>';
 title.innerText = 'Ничего не найдено';
@@ -622,10 +772,16 @@ if (firstBtn) setAutoType('passenger', firstBtn);
 }
 visibleCount = PAGE_SIZE;
 renderCatalog();
+updateSuggestions(value);
 }
 
 function doSearch(event) {
 if (event) event.preventDefault();
+if (currentSuggestions.length) {
+applySuggestion(0);
+return false;
+}
+hideSuggestions();
 filterProducts();
 return false;
 }
@@ -1164,6 +1320,122 @@ closeCart();
 openProfile();
 showToast('Заказ оформлен');
 }
+
+// ==========================================
+// ПОДСКАЗКИ В ПОИСКЕ
+// ==========================================
+let currentSuggestions = [];
+
+function hideSuggestions() {
+const box = document.getElementById('searchSuggest');
+if (box) {
+box.classList.remove('open');
+box.innerHTML = '';
+}
+currentSuggestions = [];
+}
+
+function buildPartSuggestions(query) {
+const q = normalize(query);
+const result = [];
+Object.keys(TYPE_LABELS).forEach(function(key) {
+const label = TYPE_LABELS[key];
+if (normalize(label).indexOf(q) !== -1) {
+result.push({ kind: 'part', key: key, label: label, hint: 'запчасть' });
+}
+});
+return result;
+}
+
+function buildCarSuggestions(query) {
+const q = normalize(query);
+const result = [];
+const seen = {};
+
+database.forEach(function(car) {
+const modelLabel = car.brand + ' ' + car.model;
+if (normalize(modelLabel).indexOf(q) !== -1 && !seen[modelLabel]) {
+seen[modelLabel] = true;
+result.push({ kind: 'model', key: car.model, label: modelLabel, hint: 'модель' });
+}
+['oil', 'air', 'fuel'].forEach(function(field) {
+const article = car[field];
+if (article && normalize(article).indexOf(q) !== -1 && !seen[article]) {
+seen[article] = true;
+result.push({ kind: 'article', key: article, label: article, hint: car.brand + ' ' + car.model });
+}
+});
+});
+
+return result;
+}
+
+function updateSuggestions(query) {
+const box = document.getElementById('searchSuggest');
+if (!box) return;
+
+const q = normalize(query);
+if (q.length < 2) {
+hideSuggestions();
+return;
+}
+
+const parts = buildPartSuggestions(query).slice(0, 5);
+const cars = buildCarSuggestions(query).slice(0, 5);
+const items = parts.concat(cars);
+
+if (!items.length) {
+box.innerHTML = '<div class="suggest-empty">Ничего не нашли. Попробуйте «фильтр», «колодки», «амортизатор» или артикул.</div>';
+currentSuggestions = [];
+box.classList.add('open');
+return;
+}
+
+currentSuggestions = items;
+box.innerHTML = items.map(function(item, index) {
+return '<div class="suggest-item" onclick="applySuggestion(' + index + ')">' +
+'<span>' + escapeHtml(item.label) + '</span>' +
+'<span class="suggest-kind">' + escapeHtml(item.hint) + '</span>' +
+'</div>';
+}).join('');
+box.classList.add('open');
+}
+
+function applySuggestion(index) {
+const item = currentSuggestions[index];
+if (!item) return;
+
+const searchInput = document.getElementById('searchInput');
+const select = document.getElementById('filterTypeSelect');
+
+if (item.kind === 'part') {
+select.value = item.key;
+searchQuery = '';
+if (searchInput) searchInput.value = '';
+} else {
+select.value = '';
+searchQuery = item.label;
+if (searchInput) searchInput.value = item.label;
+}
+
+hideSuggestions();
+visibleCount = PAGE_SIZE;
+renderCatalog();
+
+const catalog = document.getElementById('catalog');
+if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+document.addEventListener('click', function(event) {
+const form = document.querySelector('.header-search');
+const box = document.getElementById('searchSuggest');
+if (!form || !box) return;
+if (!form.contains(event.target)) hideSuggestions();
+});
+
+document.addEventListener('keydown', function(event) {
+if (event.key === 'Escape') hideSuggestions();
+});
 
 </script>
 </body>
