@@ -203,12 +203,21 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 </div>
 
 <div class="filter-group">
-<label>Тип фильтра</label>
+<label>Каталог запчастей</label>
 <select id="filterTypeSelect">
-<option value="">Все фильтры</option>
-<option value="oil">Масляный</option>
-<option value="air">Воздушный</option>
-<option value="fuel">Топливный</option>
+<option value="">Все запчасти</option>
+<optgroup label="Фильтры">
+<option value="oil">Масляный фильтр</option>
+<option value="air">Воздушный фильтр</option>
+<option value="fuel">Топливный фильтр</option>
+</optgroup>
+<optgroup label="Популярные запчасти">
+<option value="pads">Тормозные колодки</option>
+<option value="plugs">Свечи зажигания</option>
+<option value="belt">Ремень ГРМ</option>
+<option value="shocks">Амортизаторы</option>
+<option value="wiper">Щётки стеклоочистителя</option>
+</optgroup>
 </select>
 </div>
 </div>
@@ -255,7 +264,18 @@ let visibleCount = 6;
 const PAGE_SIZE = 6;
 const TRUCK_BRANDS = ['HOWO', 'Shacman', 'FAW'];
 const categoryOf = item => (item.category === 'truck' ? 'truck' : 'passenger');
-const TYPE_LABELS = { oil: 'Масляные фильтры', air: 'Воздушные фильтры', fuel: 'Топливные фильтры' };
+const TYPE_LABELS = {
+oil: 'Масляные фильтры',
+air: 'Воздушные фильтры',
+fuel: 'Топливные фильтры',
+pads: 'Тормозные колодки',
+plugs: 'Свечи зажигания',
+belt: 'Ремни ГРМ',
+shocks: 'Амортизаторы',
+wiper: 'Щётки стеклоочистителя'
+};
+// Позиции, которые уже есть в базе
+const FILTER_TYPES = ['oil', 'air', 'fuel'];
 
 // Инициализация при загрузке страницы
 window.onload = function() {
@@ -360,8 +380,14 @@ const name = brand || 'грузовых';
 grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы фильтров для грузовых авто. Напишите модель и VIN — подберём вручную.</p></div>';
 title.innerText = 'Фильтры для ' + name;
 } else {
+const selected = document.getElementById('filterTypeSelect').value;
+if (selected && TYPE_LABELS[selected] && FILTER_TYPES.indexOf(selected) === -1) {
+grid.innerHTML = '<div class="empty-state"><h3>' + TYPE_LABELS[selected] + ' — скоро в каталоге</h3><p>Мы формируем каталог этих запчастей. Напишите модель и VIN — подберём и привезём под заказ.</p></div>';
+title.innerText = TYPE_LABELS[selected];
+} else {
 grid.innerHTML = '<div class="empty-state"><h3>Ничего не нашлось</h3><p>Попробуйте другую марку, модель или артикул.</p></div>';
 title.innerText = 'Ничего не найдено';
+}
 }
 wrap.innerHTML = '';
 return;
