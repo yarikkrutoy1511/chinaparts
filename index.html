@@ -157,10 +157,8 @@ header { flex-direction: column; gap: 12px; }
 <!-- Блок подбора -->
 <section class="selector-section">
 <div class="auto-type-toggle">
-<button class="type-btn active" onclick="setAutoType('passenger', this)">🚗 Легковые</button>
-<button class="type-btn" onclick="setAutoType('howo', this)">🚚 HOWO</button>
-<button class="type-btn" onclick="setAutoType('shacman', this)">🚚 Shacman</button>
-<button class="type-btn" onclick="setAutoType('faw', this)">🚚 FAW</button>
+<button class="type-btn active" onclick="setAutoType('passenger', this)">🚗 Легковые авто</button>
+<button class="type-btn" onclick="setAutoType('truck', this)">🚚 Грузовые авто</button>
 </div>
 
 <div class="filters">
@@ -230,7 +228,8 @@ let currentAutoType = 'passenger';
 let searchQuery = '';
 let visibleCount = 6;
 const PAGE_SIZE = 6;
-const TRUCK_BRANDS = { howo: 'HOWO', shacman: 'Shacman', faw: 'FAW' };
+const TRUCK_BRANDS = ['HOWO', 'Shacman', 'FAW'];
+const categoryOf = item => (item.category === 'truck' ? 'truck' : 'passenger');
 const TYPE_LABELS = { oil: 'Масляные фильтры', air: 'Воздушные фильтры', fuel: 'Топливные фильтры' };
 
 // Инициализация при загрузке страницы
@@ -242,7 +241,9 @@ renderCatalog();
 // Заполняем выпадающий список марок
 function initBrands() {
 const brandSelect = document.getElementById('brandSelect');
-const brands = [...new Set(database.map(item => item.brand))].sort();
+const byCategory = database.filter(item => categoryOf(item) === currentAutoType);
+const fromData = [...new Set(byCategory.map(item => item.brand))];
+const brands = (currentAutoType === 'truck' ? [...new Set(fromData.concat(TRUCK_BRANDS))] : fromData).sort();
 
 brandSelect.innerHTML = '<option value="">Все марки</option>';
 brands.forEach(brand => {
@@ -258,7 +259,7 @@ const modelSelect = document.getElementById('modelSelect');
 modelSelect.innerHTML = '<option value="">Все модели</option>';
 if (!brand) return;
 
-const models = [...new Set(database.filter(item => item.brand === brand).map(item => item.model))].sort();
+const models = [...new Set(database.filter(item => item.brand === brand && categoryOf(item) === currentAutoType).map(item => item.model))].sort();
 models.forEach(model => {
 modelSelect.innerHTML += `<option value="${model}">${model}</option>`;
 });
@@ -273,7 +274,7 @@ return String(value || '').toLowerCase().replace(/[\s\-_.]/g, '');
 function getFilteredData() {
 const brand = document.getElementById('brandSelect').value;
 const model = document.getElementById('modelSelect').value;
-let data = database;
+let data = database.filter(item => categoryOf(item) === currentAutoType);
 
 if (brand) data = data.filter(item => item.brand === brand);
 if (model) data = data.filter(item => item.model === model);
@@ -324,22 +325,20 @@ const grid = document.getElementById('productsGrid');
 const wrap = document.getElementById('showMoreWrap');
 const title = document.getElementById('catalogTitle');
 
-// Грузовые марки: данных пока нет
-if (currentAutoType !== 'passenger') {
-const name = TRUCK_BRANDS[currentAutoType];
-grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы фильтров для ' + name + '. Напишите нам модель и VIN — подберём вручную.</p></div>';
-wrap.innerHTML = '';
-title.innerText = 'Фильтры для ' + name;
-return;
-}
-
 const data = getFilteredData();
 const cards = buildCards(data);
 
 if (!cards.length) {
+const brand = document.getElementById('brandSelect').value;
+if (currentAutoType === 'truck') {
+const name = brand || 'грузовых';
+grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы фильтров для грузовых авто. Напишите модель и VIN — подберём вручную.</p></div>';
+title.innerText = 'Фильтры для ' + name;
+} else {
 grid.innerHTML = '<div class="empty-state"><h3>Ничего не нашлось</h3><p>Попробуйте другую марку, модель или артикул.</p></div>';
-wrap.innerHTML = '';
 title.innerText = 'Ничего не найдено';
+}
+wrap.innerHTML = '';
 return;
 }
 
@@ -413,19 +412,14 @@ currentAutoType = type;
 document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
 if (btn) btn.classList.add('active');
 
-// Блок подбора марки и модели нужен только для легковых
-const filters = document.querySelector('.filters');
-if (filters) filters.style.display = (type === 'passenger') ? 'grid' : 'none';
-
-if (type === 'passenger') {
+// Показываем марки выбранной категории
 document.getElementById('brandSelect').value = '';
+initBrands();
 updateModels();
-}
 
 visibleCount = PAGE_SIZE;
 renderCatalog();
 }
-
 </script>
 </body>
 </html>
