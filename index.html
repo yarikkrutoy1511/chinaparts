@@ -280,6 +280,13 @@ gap: 12px 14px; padding: 14px 16px;
 .site-title { font-size: 16px; letter-spacing: 1px; }
 .auth-btn { grid-area: auth; justify-self: end; max-width: 46vw; }
 .header-search { grid-area: search; width: 100%; max-width: none; margin: 0; }
+/* iOS не приближает страницу, если шрифт в поле не меньше 16px */
+.header-search input,
+select,
+input,
+textarea { font-size: 16px; }
+.search-suggest { top: 48px; max-height: 40vh; }
+.suggest-item { padding: 11px 14px; font-size: 14.5px; }
 nav { grid-area: nav; }
 nav ul { gap: 14px; flex-wrap: wrap; justify-content: flex-start; }
 nav a { font-size: 13.5px; }
