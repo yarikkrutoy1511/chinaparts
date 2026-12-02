@@ -31,7 +31,7 @@ body { background-color: var(--bg); color: var(--ink); line-height: 1.6; }
 header {
 background-color: var(--dark); color: #eaeaea; padding: 14px 6%;
 display: flex; justify-content: space-between; align-items: center; gap: 20px;
-position: sticky; top: 0; z-index: 1000;
+flex-wrap: wrap; position: sticky; top: 0; z-index: 1000;
 border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .logo-container { display: flex; align-items: center; gap: 12px; }
@@ -136,6 +136,63 @@ background-color: var(--surface); border-radius: 12px; border: 1px dashed var(--
 .empty-state h3 { font-size: 19px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
 .empty-state p { color: var(--muted); font-size: 14px; max-width: 480px; margin: 0 auto; line-height: 1.55; }
 
+/* Кнопка входа и личный кабинет */
+.auth-btn {
+background: none; border: 1px solid #3a3a3a; color: #e0e0e0;
+padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+cursor: pointer; transition: border-color 0.2s, color 0.2s; max-width: 190px;
+overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.auth-btn:hover { border-color: #d8b06a; color: #d8b06a; }
+
+.modal-overlay {
+position: fixed; inset: 0; background-color: rgba(20,20,20,0.45);
+display: none; align-items: center; justify-content: center; z-index: 2500; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-panel {
+width: 430px; max-width: 100%; max-height: 90vh; overflow-y: auto;
+background-color: var(--surface); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.modal-head h3 { font-size: 17px; font-weight: 700; }
+.modal-close { background: none; border: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
+.modal-close:hover { color: var(--accent); }
+.modal-body { padding: 20px; }
+
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.auth-tab {
+flex: 1; padding: 9px; border: 1px solid var(--line); background: none; border-radius: 8px;
+font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.auth-tab.active { background-color: var(--accent); border-color: var(--accent); color: white; }
+
+.field { display: flex; flex-direction: column; margin-bottom: 14px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+.form-note { font-size: 13px; color: #b3453d; min-height: 18px; margin-bottom: 10px; }
+.form-hint { font-size: 12px; color: #8a8a8a; line-height: 1.5; margin-top: 14px; }
+.btn-primary {
+width: 100%; padding: 12px; border: none; border-radius: 9px;
+background-color: var(--accent); color: white; font-size: 14.5px; font-weight: 600; cursor: pointer;
+transition: background-color 0.2s;
+}
+.btn-primary:hover { background-color: var(--accent-dark); }
+.btn-ghost {
+width: 100%; padding: 11px; border: 1px solid var(--line); background: none; border-radius: 9px;
+color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 18px;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.profile-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.profile-row span { color: var(--muted); }
+.profile-subtitle { font-size: 15px; font-weight: 700; margin: 22px 0 12px; }
+.orders-empty { font-size: 14px; color: var(--muted); }
+.order-card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+.order-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+.order-status { font-size: 12px; color: var(--accent); font-weight: 600; }
+.order-date { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.order-items { margin: 10px 0 0 18px; font-size: 13px; color: #4a4a4a; line-height: 1.6; }
+
 /* Корзина */
 .cart-btn {
 display: inline-flex; align-items: center; gap: 8px;
@@ -178,7 +235,8 @@ border-radius: 6px; cursor: pointer; color: var(--ink); font-size: 15px; line-he
 }
 .qty-btn:hover, .cart-remove:hover { border-color: var(--accent); color: var(--accent); }
 .qty-value { min-width: 18px; text-align: center; font-size: 14px; }
-.cart-foot { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; gap: 10px; }
+.cart-foot { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.cart-foot-row { display: flex; gap: 10px; }
 .cart-clear, .cart-copy {
 flex: 1; padding: 11px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
 }
@@ -209,7 +267,9 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 .catalog-title { font-size: 20px; margin-bottom: 24px; }
 .type-btn { flex: 1 1 45%; }
 .products-grid { gap: 16px; }
-.cart-btn { width: 100%; justify-content: center; }
+.cart-btn { justify-content: center; }
+.auth-btn { flex: 1 1 auto; text-align: center; }
+.modal-panel { width: 100%; }
 .cart-panel { width: 100%; max-width: none; }
 }
 </style>
@@ -235,6 +295,7 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 <button class="cart-btn" onclick="openCart()" aria-label="Открыть корзину">
 🛒 <span>Корзина</span> <span class="cart-count is-empty" id="cartCount">0</span>
 </button>
+<button class="auth-btn" id="authBtn" onclick="onAuthButton()">Войти</button>
 </header>
 
 <section class="hero">
@@ -312,12 +373,64 @@ nav ul { gap: 18px; flex-wrap: wrap; justify-content: center; }
 </div>
 <div class="cart-items" id="cartItems"></div>
 <div class="cart-foot">
+<button class="cart-copy" onclick="checkout()">Оформить заказ</button>
+<div class="cart-foot-row">
+<button class="cart-clear" onclick="copyCart()">Скопировать</button>
 <button class="cart-clear" onclick="clearCart()">Очистить</button>
-<button class="cart-copy" onclick="copyCart()">Скопировать список</button>
+</div>
 </div>
 </div>
 </div>
 <div class="cart-toast" id="cartToast"></div>
+
+<!-- Вход и регистрация -->
+<div class="modal-overlay" id="authOverlay" onclick="closeAuth(event)">
+<div class="modal-panel" onclick="event.stopPropagation()">
+<div class="modal-head">
+<h3 id="authTitle">Вход в аккаунт</h3>
+<button class="modal-close" onclick="closeAuth()" aria-label="Закрыть">×</button>
+</div>
+<div class="modal-body">
+<div class="auth-tabs">
+<button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Вход</button>
+<button class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">Регистрация</button>
+</div>
+<form onsubmit="return submitAuth(event)">
+<div class="field" id="nameField" style="display:none">
+<label>Имя</label>
+<input type="text" id="authName" autocomplete="name" placeholder="Как к вам обращаться">
+</div>
+<div class="field">
+<label>Email или телефон</label>
+<input type="text" id="authLogin" autocomplete="username" placeholder="mail@example.com или +7 900 000-00-00">
+</div>
+<div class="field">
+<label>Пароль</label>
+<input type="password" id="authPassword" autocomplete="current-password" placeholder="Не короче 6 символов">
+</div>
+<p class="form-note" id="authNote"></p>
+<button class="btn-primary" type="submit" id="authSubmit">Войти</button>
+</form>
+<p class="form-hint">Данные хранятся только в этом браузере. Пароль сохраняется в виде хеша и никуда не отправляется. После переноса на хостинг аккаунты станут настоящими.</p>
+</div>
+</div>
+</div>
+
+<!-- Профиль -->
+<div class="modal-overlay" id="profileOverlay" onclick="closeProfile(event)">
+<div class="modal-panel" onclick="event.stopPropagation()">
+<div class="modal-head">
+<h3>Мой профиль</h3>
+<button class="modal-close" onclick="closeProfile()" aria-label="Закрыть">×</button>
+</div>
+<div class="modal-body">
+<div id="profileInfo"></div>
+<h4 class="profile-subtitle">Мои заказы</h4>
+<div id="ordersList"></div>
+<button class="btn-ghost" onclick="logout()">Выйти из аккаунта</button>
+</div>
+</div>
+</div>
 
 <script>
 // ==========================================
@@ -361,6 +474,7 @@ window.onload = function() {
 initBrands();
 renderCatalog();
 initCart();
+initAuth();
 };
 
 // Заполняем выпадающий список марок
@@ -720,6 +834,329 @@ toast.innerText = message;
 toast.classList.add('show');
 clearTimeout(toastTimer);
 toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 1800);
+}
+
+// ==========================================
+// АККАУНТЫ И ЛИЧНЫЙ КАБИНЕТ
+// ==========================================
+const USERS_KEY = 'chinaparts_users_v1';
+const SESSION_KEY = 'chinaparts_session_v1';
+let users = [];
+let currentUser = null;
+let authMode = 'login';
+
+function loadUsers() {
+try {
+const raw = window.localStorage.getItem(USERS_KEY);
+const parsed = raw ? JSON.parse(raw) : [];
+users = Array.isArray(parsed) ? parsed : [];
+} catch (error) {
+users = [];
+}
+}
+
+function saveUsers() {
+try {
+window.localStorage.setItem(USERS_KEY, JSON.stringify(users));
+} catch (error) {}
+}
+
+function saveSession() {
+try {
+if (currentUser) window.localStorage.setItem(SESSION_KEY, currentUser.login);
+else window.localStorage.removeItem(SESSION_KEY);
+} catch (error) {}
+}
+
+function loadSession() {
+try {
+const login = window.localStorage.getItem(SESSION_KEY);
+currentUser = login ? (users.filter(function(u) { return u.login === login; })[0] || null) : null;
+} catch (error) {
+currentUser = null;
+}
+}
+
+function initAuth() {
+loadUsers();
+loadSession();
+renderAuthButton();
+}
+
+function escapeHtml(value) {
+return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+});
+}
+
+function formatDate(iso) {
+try {
+return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+} catch (error) {
+return iso;
+}
+}
+
+function normalizeLogin(value) {
+const text = String(value || '').trim();
+if (text.indexOf('@') !== -1) return text.toLowerCase();
+return text.replace(/[^0-9+]/g, '');
+}
+
+function isEmail(value) {
+return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function isPhone(value) {
+return /^(\+)?[0-9]{10,15}$/.test(value);
+}
+
+function weakHash(text) {
+let hash = 5381;
+for (let i = 0; i < text.length; i++) {
+hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+}
+return 'w' + Math.abs(hash).toString(16);
+}
+
+async function sha256(text) {
+if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+try {
+const data = new TextEncoder().encode(text);
+const buffer = await window.crypto.subtle.digest('SHA-256', data);
+const bytes = Array.from(new Uint8Array(buffer));
+return bytes.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+} catch (error) {
+return weakHash(text);
+}
+}
+return weakHash(text);
+}
+
+function renderAuthButton() {
+const btn = document.getElementById('authBtn');
+if (!btn) return;
+if (currentUser) {
+btn.innerText = '👤 ' + (currentUser.name || currentUser.login);
+btn.title = 'Открыть профиль';
+} else {
+btn.innerText = 'Войти';
+btn.title = 'Войти или зарегистрироваться';
+}
+}
+
+function onAuthButton() {
+if (currentUser) openProfile();
+else openAuth('login');
+}
+
+function openAuth(mode, message) {
+authMode = mode || 'login';
+switchAuthMode(authMode);
+
+const note = document.getElementById('authNote');
+if (note) note.innerText = message || '';
+
+const loginInput = document.getElementById('authLogin');
+const passwordInput = document.getElementById('authPassword');
+const nameInput = document.getElementById('authName');
+if (loginInput) loginInput.value = '';
+if (passwordInput) passwordInput.value = '';
+if (nameInput) nameInput.value = '';
+
+const overlay = document.getElementById('authOverlay');
+if (overlay) overlay.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+
+function closeAuth(event) {
+const overlay = document.getElementById('authOverlay');
+if (!overlay) return;
+if (event && event.target && !event.target.classList.contains('modal-overlay')) return;
+overlay.classList.remove('open');
+document.body.style.overflow = '';
+}
+
+function switchAuthMode(mode) {
+authMode = mode;
+const isRegister = mode === 'register';
+
+const title = document.getElementById('authTitle');
+const submit = document.getElementById('authSubmit');
+const nameField = document.getElementById('nameField');
+const tabLogin = document.getElementById('tabLogin');
+const tabRegister = document.getElementById('tabRegister');
+
+if (title) title.innerText = isRegister ? 'Регистрация' : 'Вход в аккаунт';
+if (submit) submit.innerText = isRegister ? 'Зарегистрироваться' : 'Войти';
+if (nameField) nameField.style.display = isRegister ? 'flex' : 'none';
+if (tabLogin) tabLogin.classList.toggle('active', !isRegister);
+if (tabRegister) tabRegister.classList.toggle('active', isRegister);
+}
+
+async function registerAccount(login, name, password) {
+const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const hash = await sha256(salt + ':' + password);
+const user = {
+login: login,
+name: name || login,
+salt: salt,
+hash: hash,
+createdAt: new Date().toISOString(),
+orders: []
+};
+users.push(user);
+saveUsers();
+currentUser = user;
+saveSession();
+return user;
+}
+
+async function submitAuth(event) {
+if (event) event.preventDefault();
+
+const note = document.getElementById('authNote');
+const loginInput = document.getElementById('authLogin');
+const passwordInput = document.getElementById('authPassword');
+const nameInput = document.getElementById('authName');
+
+const login = normalizeLogin(loginInput ? loginInput.value : '');
+const password = passwordInput ? passwordInput.value : '';
+const name = nameInput ? nameInput.value.trim() : '';
+
+const fail = function(message) {
+if (note) note.innerText = message;
+return false;
+};
+
+if (!login) return fail('Укажите email или телефон');
+if (login.indexOf('@') !== -1 ? !isEmail(login) : !isPhone(login)) {
+return fail('Проверьте email или номер телефона');
+}
+if (!password || password.length < 6) return fail('Пароль должен быть не короче 6 символов');
+
+const existing = users.filter(function(u) { return u.login === login; })[0];
+
+if (authMode === 'register') {
+if (existing) return fail('Такой логин уже зарегистрирован — войдите в аккаунт');
+await registerAccount(login, name, password);
+renderAuthButton();
+closeAuth();
+showToast('Аккаунт создан');
+return false;
+}
+
+if (!existing) return fail('Аккаунт не найден. Перейдите на вкладку «Регистрация».');
+
+const hash = await sha256(existing.salt + ':' + password);
+if (hash !== existing.hash) return fail('Неверный пароль');
+
+currentUser = existing;
+saveSession();
+renderAuthButton();
+closeAuth();
+showToast('Вы вошли в аккаунт');
+return false;
+}
+
+function openProfile() {
+if (!currentUser) {
+openAuth('login', 'Войдите, чтобы открыть профиль');
+return;
+}
+renderProfile();
+const overlay = document.getElementById('profileOverlay');
+if (overlay) overlay.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+
+function closeProfile(event) {
+const overlay = document.getElementById('profileOverlay');
+if (!overlay) return;
+if (event && event.target && !event.target.classList.contains('modal-overlay')) return;
+overlay.classList.remove('open');
+document.body.style.overflow = '';
+}
+
+function renderProfile() {
+const info = document.getElementById('profileInfo');
+if (!info || !currentUser) return;
+
+const orders = currentUser.orders || [];
+info.innerHTML =
+'<div class="profile-row"><span>Имя</span><strong>' + escapeHtml(currentUser.name) + '</strong></div>' +
+'<div class="profile-row"><span>Логин</span><strong>' + escapeHtml(currentUser.login) + '</strong></div>' +
+'<div class="profile-row"><span>Регистрация</span><strong>' + formatDate(currentUser.createdAt) + '</strong></div>' +
+'<div class="profile-row"><span>Заказов</span><strong>' + orders.length + '</strong></div>';
+
+renderOrders();
+}
+
+function renderOrders() {
+const box = document.getElementById('ordersList');
+if (!box) return;
+
+const orders = (currentUser && currentUser.orders) || [];
+if (!orders.length) {
+box.innerHTML = '<p class="orders-empty">Заказов пока нет. Добавьте запчасти в корзину и нажмите «Оформить заказ».</p>';
+return;
+}
+
+box.innerHTML = orders.map(function(order) {
+const items = order.items.map(function(item) {
+return '<li>' + escapeHtml(item.name) + ' — ' + escapeHtml(item.brand + ' ' + item.model) +
+', арт. ' + escapeHtml(item.article) + ' × ' + item.qty + '</li>';
+}).join('');
+return '<div class="order-card">' +
+'<div class="order-head"><strong>Заказ ' + escapeHtml(order.id) + '</strong>' +
+'<span class="order-status">' + escapeHtml(order.status) + '</span></div>' +
+'<div class="order-date">' + formatDate(order.date) + '</div>' +
+'<ul class="order-items">' + items + '</ul>' +
+'</div>';
+}).join('');
+}
+
+function logout() {
+currentUser = null;
+saveSession();
+closeProfile();
+renderAuthButton();
+showToast('Вы вышли из аккаунта');
+}
+
+function checkout() {
+if (!cart.length) {
+showToast('Корзина пуста');
+return;
+}
+
+if (!currentUser) {
+closeCart();
+openAuth('login', 'Чтобы оформить заказ, войдите или зарегистрируйтесь');
+return;
+}
+
+const order = {
+id: 'CP-' + String(Date.now()).slice(-6),
+date: new Date().toISOString(),
+status: 'Ожидает подтверждения',
+items: cart.map(function(item) {
+return { article: item.article, name: item.name, brand: item.brand, model: item.model, qty: item.qty };
+})
+};
+
+if (!currentUser.orders) currentUser.orders = [];
+currentUser.orders.unshift(order);
+saveUsers();
+
+cart = [];
+saveCart();
+updateCartBadge();
+renderCart();
+
+closeCart();
+openProfile();
+showToast('Заказ оформлен');
 }
 
 </script>
