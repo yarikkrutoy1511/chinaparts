@@ -44,111 +44,6 @@
 }
 ]
 }
-// ==========================================
-// ЗАЯВКА НА ПОДБОР
-// ==========================================
-const REQUESTS_KEY = 'chinaparts_requests_v1';
-let requests = [];
-let requestTarget = null;
-
-function loadRequests() {
-try {
-const raw = window.localStorage.getItem(REQUESTS_KEY);
-requests = raw ? JSON.parse(raw) : [];
-if (!Array.isArray(requests)) requests = [];
-} catch (error) {
-requests = [];
-}
-}
-
-function saveRequests() {
-try {
-window.localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
-} catch (error) {}
-}
-
-function openRequest(button) {
-requestTarget = {
-brand: button.getAttribute('data-product-brand') || '',
-model: button.getAttribute('data-product-model') || '',
-part: button.getAttribute('data-product-part') || ''
-};
-
-const target = document.getElementById('requestTarget');
-if (target) target.innerText = requestTarget.part + ' · ' + requestTarget.brand + ' ' + requestTarget.model;
-
-const note = document.getElementById('requestNote');
-if (note) note.innerText = '';
-
-['requestVin', 'requestName', 'requestContact'].forEach(function(id) {
-const field = document.getElementById(id);
-if (field) field.value = '';
-});
-
-const overlay = document.getElementById('requestOverlay');
-if (overlay) overlay.classList.add('open');
-document.body.style.overflow = 'hidden';
-}
-
-function closeRequest(event) {
-const overlay = document.getElementById('requestOverlay');
-if (!overlay) return;
-if (event && event.target && !event.target.classList.contains('modal-overlay')) return;
-overlay.classList.remove('open');
-document.body.style.overflow = '';
-}
-
-function submitRequest(event) {
-if (event) event.preventDefault();
-
-const note = document.getElementById('requestNote');
-const vinField = document.getElementById('requestVin');
-const nameField = document.getElementById('requestName');
-const contactField = document.getElementById('requestContact');
-
-const vin = vinField ? vinField.value.trim() : '';
-const name = nameField ? nameField.value.trim() : '';
-const contact = contactField ? contactField.value.trim() : '';
-
-if (!contact) {
-if (note) note.innerText = 'Укажите телефон или Telegram — иначе не сможем ответить';
-return false;
-}
-
-if (!requestTarget) return false;
-
-const request = {
-id: 'RQ-' + String(Date.now()).slice(-6),
-date: new Date().toISOString(),
-brand: requestTarget.brand,
-model: requestTarget.model,
-part: requestTarget.part,
-vin: vin,
-name: name,
-contact: contact
-};
-
-loadRequests();
-requests.push(request);
-saveRequests();
-
-const sep = String.fromCharCode(10);
-const text = 'Заявка China Parts 28' + sep +
-'Запчасть: ' + request.part + sep +
-'Авто: ' + request.brand + ' ' + request.model + sep +
-(vin ? 'VIN: ' + vin + sep : '') +
-'Имя: ' + (name || '—') + sep +
-'Контакт: ' + contact;
-
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(text).catch(function() {});
-}
-
-if (note) note.innerText = 'Заявка сохранена и скопирована — отправьте её нам в мессенджер.';
-showToast('Заявка отправлена');
-return false;
-}
-
 </script>
 
 <meta name="keywords" content="запчасти на китайские авто, фильтры Haval Chery Geely Omoda, масляный фильтр, салонный фильтр, воздушный фильтр, топливный фильтр, тормозные колодки, подбор по VIN, Китай запчасти">
@@ -1787,6 +1682,112 @@ if (!form.contains(event.target)) hideSuggestions();
 document.addEventListener('keydown', function(event) {
 if (event.key === 'Escape') hideSuggestions();
 });
+
+
+// ==========================================
+// ЗАЯВКА НА ПОДБОР
+// ==========================================
+const REQUESTS_KEY = 'chinaparts_requests_v1';
+let requests = [];
+let requestTarget = null;
+
+function loadRequests() {
+try {
+const raw = window.localStorage.getItem(REQUESTS_KEY);
+requests = raw ? JSON.parse(raw) : [];
+if (!Array.isArray(requests)) requests = [];
+} catch (error) {
+requests = [];
+}
+}
+
+function saveRequests() {
+try {
+window.localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
+} catch (error) {}
+}
+
+function openRequest(button) {
+requestTarget = {
+brand: button.getAttribute('data-product-brand') || '',
+model: button.getAttribute('data-product-model') || '',
+part: button.getAttribute('data-product-part') || ''
+};
+
+const target = document.getElementById('requestTarget');
+if (target) target.innerText = requestTarget.part + ' · ' + requestTarget.brand + ' ' + requestTarget.model;
+
+const note = document.getElementById('requestNote');
+if (note) note.innerText = '';
+
+['requestVin', 'requestName', 'requestContact'].forEach(function(id) {
+const field = document.getElementById(id);
+if (field) field.value = '';
+});
+
+const overlay = document.getElementById('requestOverlay');
+if (overlay) overlay.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+
+function closeRequest(event) {
+const overlay = document.getElementById('requestOverlay');
+if (!overlay) return;
+if (event && event.target && !event.target.classList.contains('modal-overlay')) return;
+overlay.classList.remove('open');
+document.body.style.overflow = '';
+}
+
+function submitRequest(event) {
+if (event) event.preventDefault();
+
+const note = document.getElementById('requestNote');
+const vinField = document.getElementById('requestVin');
+const nameField = document.getElementById('requestName');
+const contactField = document.getElementById('requestContact');
+
+const vin = vinField ? vinField.value.trim() : '';
+const name = nameField ? nameField.value.trim() : '';
+const contact = contactField ? contactField.value.trim() : '';
+
+if (!contact) {
+if (note) note.innerText = 'Укажите телефон или Telegram — иначе не сможем ответить';
+return false;
+}
+
+if (!requestTarget) return false;
+
+const request = {
+id: 'RQ-' + String(Date.now()).slice(-6),
+date: new Date().toISOString(),
+brand: requestTarget.brand,
+model: requestTarget.model,
+part: requestTarget.part,
+vin: vin,
+name: name,
+contact: contact
+};
+
+loadRequests();
+requests.push(request);
+saveRequests();
+
+const sep = String.fromCharCode(10);
+const text = 'Заявка China Parts 28' + sep +
+'Запчасть: ' + request.part + sep +
+'Авто: ' + request.brand + ' ' + request.model + sep +
+(vin ? 'VIN: ' + vin + sep : '') +
+'Имя: ' + (name || '—') + sep +
+'Контакт: ' + contact;
+
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).catch(function() {});
+}
+
+if (note) note.innerText = 'Заявка сохранена и скопирована — отправьте её нам в мессенджер.';
+showToast('Заявка отправлена');
+return false;
+}
 
 </script>
 </body>
