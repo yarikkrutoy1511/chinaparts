@@ -44,6 +44,111 @@
 }
 ]
 }
+// ==========================================
+// ЗАЯВКА НА ПОДБОР
+// ==========================================
+const REQUESTS_KEY = 'chinaparts_requests_v1';
+let requests = [];
+let requestTarget = null;
+
+function loadRequests() {
+try {
+const raw = window.localStorage.getItem(REQUESTS_KEY);
+requests = raw ? JSON.parse(raw) : [];
+if (!Array.isArray(requests)) requests = [];
+} catch (error) {
+requests = [];
+}
+}
+
+function saveRequests() {
+try {
+window.localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
+} catch (error) {}
+}
+
+function openRequest(button) {
+requestTarget = {
+brand: button.getAttribute('data-product-brand') || '',
+model: button.getAttribute('data-product-model') || '',
+part: button.getAttribute('data-product-part') || ''
+};
+
+const target = document.getElementById('requestTarget');
+if (target) target.innerText = requestTarget.part + ' · ' + requestTarget.brand + ' ' + requestTarget.model;
+
+const note = document.getElementById('requestNote');
+if (note) note.innerText = '';
+
+['requestVin', 'requestName', 'requestContact'].forEach(function(id) {
+const field = document.getElementById(id);
+if (field) field.value = '';
+});
+
+const overlay = document.getElementById('requestOverlay');
+if (overlay) overlay.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
+
+function closeRequest(event) {
+const overlay = document.getElementById('requestOverlay');
+if (!overlay) return;
+if (event && event.target && !event.target.classList.contains('modal-overlay')) return;
+overlay.classList.remove('open');
+document.body.style.overflow = '';
+}
+
+function submitRequest(event) {
+if (event) event.preventDefault();
+
+const note = document.getElementById('requestNote');
+const vinField = document.getElementById('requestVin');
+const nameField = document.getElementById('requestName');
+const contactField = document.getElementById('requestContact');
+
+const vin = vinField ? vinField.value.trim() : '';
+const name = nameField ? nameField.value.trim() : '';
+const contact = contactField ? contactField.value.trim() : '';
+
+if (!contact) {
+if (note) note.innerText = 'Укажите телефон или Telegram — иначе не сможем ответить';
+return false;
+}
+
+if (!requestTarget) return false;
+
+const request = {
+id: 'RQ-' + String(Date.now()).slice(-6),
+date: new Date().toISOString(),
+brand: requestTarget.brand,
+model: requestTarget.model,
+part: requestTarget.part,
+vin: vin,
+name: name,
+contact: contact
+};
+
+loadRequests();
+requests.push(request);
+saveRequests();
+
+const sep = String.fromCharCode(10);
+const text = 'Заявка China Parts 28' + sep +
+'Запчасть: ' + request.part + sep +
+'Авто: ' + request.brand + ' ' + request.model + sep +
+(vin ? 'VIN: ' + vin + sep : '') +
+'Имя: ' + (name || '—') + sep +
+'Контакт: ' + contact;
+
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).catch(function() {});
+}
+
+if (note) note.innerText = 'Заявка сохранена и скопирована — отправьте её нам в мессенджер.';
+showToast('Заявка отправлена');
+return false;
+}
+
 </script>
 
 <meta name="keywords" content="запчасти на китайские авто, фильтры Haval Chery Geely Omoda, масляный фильтр, салонный фильтр, воздушный фильтр, топливный фильтр, тормозные колодки, подбор по VIN, Китай запчасти">
@@ -265,6 +370,15 @@ color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; margin-
 .order-status { font-size: 12px; color: var(--accent); font-weight: 600; }
 .order-date { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .order-items { margin: 10px 0 0 18px; font-size: 13px; color: #4a4a4a; line-height: 1.6; }
+
+/* Карточки «под заказ» */
+.badge-order {
+display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+background-color: #f3ead9; color: #8a6d3b; font-size: 10px; font-weight: 700;
+letter-spacing: 0.4px; text-transform: uppercase;
+}
+.product-article.is-order { background-color: #faf6ee; color: #8a6d3b; }
+.request-target { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
 
 /* Корзина */
 .cart-btn {
@@ -586,6 +700,36 @@ nav a { font-size: 13.5px; }
 </div>
 <div class="cart-toast" id="cartToast"></div>
 
+<!-- Заявка на подбор -->
+<div class="modal-overlay" id="requestOverlay" onclick="closeRequest(event)">
+<div class="modal-panel" onclick="event.stopPropagation()">
+<div class="modal-head">
+<h3>Подбор запчасти</h3>
+<button class="modal-close" onclick="closeRequest()" aria-label="Закрыть">×</button>
+</div>
+<div class="modal-body">
+<p class="request-target" id="requestTarget"></p>
+<form onsubmit="return submitRequest(event)">
+<div class="field">
+<label>VIN или модель и год</label>
+<input type="text" id="requestVin" placeholder="XZG… или Haval Jolion 2022">
+</div>
+<div class="field">
+<label>Имя</label>
+<input type="text" id="requestName" placeholder="Как к вам обращаться">
+</div>
+<div class="field">
+<label>Телефон или Telegram</label>
+<input type="text" id="requestContact" placeholder="+7 900 000-00-00">
+</div>
+<p class="form-note" id="requestNote"></p>
+<button class="btn-primary" type="submit">Отправить заявку</button>
+</form>
+<p class="form-hint">Заявка сохраняется в этом браузере и копируется в буфер обмена — отправьте её нам в мессенджер.</p>
+</div>
+</div>
+</div>
+
 <!-- Вход и регистрация -->
 <div class="modal-overlay" id="authOverlay" onclick="closeAuth(event)">
 <div class="modal-panel" onclick="event.stopPropagation()">
@@ -641,6 +785,7 @@ nav a { font-size: 13.5px; }
 // Вы можете добавлять сюда новые машины и фильтры
 // ==========================================
 const database = [
+// --- Позиции с артикулами (ваши проверенные данные) ---
 { brand: "Haval", model: "Jolion", engine: "1.5 AMT 150 л.с. GW4B15D", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" },
 { brand: "Haval", model: "M6", engine: "1.5 MT 143 л.с. GW4G15F", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" },
 { brand: "Chery", model: "Tiggo 7 Pro Max", engine: "1.6 AMT 150 л.с. SQRF4J16", oil: "481H-1012010", air: "T11-1109111", fuel: "T21-8107011" },
@@ -649,7 +794,68 @@ const database = [
 { brand: "Geely", model: "Coolray", engine: "1.5 AMT 172 л.с. BHE15-EFZ", oil: "4058701", air: "3027101", fuel: "3002501" },
 { brand: "Geely", model: "Atlas", engine: "1.8 AT 184 л.с. JLE4G18TDB", oil: "1017100", air: "1017100", fuel: "1017100" },
 { brand: "Omoda", model: "C5 PECT", engine: "1.6 AMT 150 л.с. SQRF4J16", oil: "481H-1012010", air: "T11-1109111", fuel: "T21-8107011" },
-{ brand: "Haval", model: "F7", engine: "1.5 AMT 150 л.с. GW4B15", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" }
+{ brand: "Haval", model: "F7", engine: "1.5 AMT 150 л.с. GW4B15", oil: "1017100-EG01", air: "1109110-EG01", fuel: "8101100-EG01" },
+
+// --- Каталог моделей под заказ (артикулы подбираются по VIN) ---
+{ brand: "Haval", model: "Dargo", engine: "2.0T бензин", years: "2021–н.в." },
+{ brand: "Haval", model: "H5", engine: "2.0T бензин / дизель", years: "2023–н.в." },
+{ brand: "Haval", model: "H9", engine: "2.0T бензин", years: "2015–н.в." },
+{ brand: "Haval", model: "F7x", engine: "1.5T / 2.0T", years: "2019–н.в." },
+{ brand: "Haval", model: "Jolion рестайлинг", engine: "1.5T GW4B15L", years: "2024–н.в." },
+{ brand: "Chery", model: "Tiggo 4", engine: "1.5 MT / 1.5T CVT", years: "2019–н.в." },
+{ brand: "Chery", model: "Tiggo 7 Pro", engine: "1.5T / 1.6T", years: "2020–н.в." },
+{ brand: "Chery", model: "Tiggo 8 Pro", engine: "1.6T / 2.0T", years: "2021–н.в." },
+{ brand: "Chery", model: "Tiggo 8 Pro Max", engine: "2.0T", years: "2023–н.в." },
+{ brand: "Chery", model: "Tiggo 9", engine: "2.0T", years: "2024–н.в." },
+{ brand: "Chery", model: "Arrizo 8", engine: "1.6T", years: "2023–н.в." },
+{ brand: "Exeed", model: "LX", engine: "1.5T / 1.6T", years: "2020–н.в." },
+{ brand: "Exeed", model: "TXL", engine: "1.6T / 2.0T", years: "2019–н.в." },
+{ brand: "Exeed", model: "VX", engine: "2.0T", years: "2021–н.в." },
+{ brand: "Exeed", model: "RX", engine: "2.0T", years: "2023–н.в." },
+{ brand: "Geely", model: "Coolray рестайлинг", engine: "1.5T", years: "2023–н.в." },
+{ brand: "Geely", model: "Atlas Pro", engine: "1.8T", years: "2020–н.в." },
+{ brand: "Geely", model: "Tugella", engine: "2.0T", years: "2020–н.в." },
+{ brand: "Geely", model: "Monjaro", engine: "2.0T", years: "2022–н.в." },
+{ brand: "Geely", model: "Emgrand", engine: "1.5 бензин", years: "2018–н.в." },
+{ brand: "Geely", model: "Cityray", engine: "1.5T", years: "2024–н.в." },
+{ brand: "Geely", model: "Okavango", engine: "2.0T", years: "2023–н.в." },
+{ brand: "Changan", model: "CS35 Plus", engine: "1.6 / 1.4T", years: "2019–н.в." },
+{ brand: "Changan", model: "CS55 Plus", engine: "1.5T", years: "2020–н.в." },
+{ brand: "Changan", model: "CS75 Plus", engine: "1.5T / 2.0T", years: "2020–н.в." },
+{ brand: "Changan", model: "UNI-T", engine: "1.5T", years: "2021–н.в." },
+{ brand: "Changan", model: "UNI-K", engine: "2.0T", years: "2022–н.в." },
+{ brand: "Changan", model: "Alsvin", engine: "1.5 бензин", years: "2020–н.в." },
+{ brand: "Changan", model: "Lamore", engine: "1.5T", years: "2024–н.в." },
+{ brand: "Jetour", model: "X70 Plus", engine: "1.5T / 1.6T", years: "2021–н.в." },
+{ brand: "Jetour", model: "X90 Plus", engine: "1.6T / 2.0T", years: "2022–н.в." },
+{ brand: "Jetour", model: "Dashing", engine: "1.5T / 1.6T", years: "2023–н.в." },
+{ brand: "Jetour", model: "T2", engine: "2.0T", years: "2024–н.в." },
+{ brand: "Omoda", model: "C5", engine: "1.5T / 1.6T", years: "2022–н.в." },
+{ brand: "Tank", model: "300", engine: "2.0T", years: "2021–н.в." },
+{ brand: "Tank", model: "500", engine: "3.0T", years: "2022–н.в." },
+{ brand: "BYD", model: "Song Plus", engine: "1.5T / DM-i гибрид", years: "2022–н.в." },
+{ brand: "BYD", model: "Tang", engine: "2.0T / DM-i", years: "2021–н.в." },
+{ brand: "BYD", model: "Han", engine: "электро", years: "2021–н.в." },
+{ brand: "BYD", model: "Dolphin", engine: "электро", years: "2023–н.в." },
+{ brand: "FAW", model: "Besturn B70", engine: "1.5T", years: "2022–н.в." },
+{ brand: "FAW", model: "Besturn T77", engine: "1.5T", years: "2021–н.в." },
+{ brand: "Hongqi", model: "HS5", engine: "2.0T", years: "2021–н.в." },
+{ brand: "Dongfeng", model: "AX7", engine: "1.5T / 1.6T", years: "2020–н.в." },
+{ brand: "Dongfeng", model: "DF6", engine: "2.0T дизель", years: "2021–н.в." },
+{ brand: "JAC", model: "T6", engine: "2.0T дизель", years: "2020–н.в." },
+{ brand: "JAC", model: "JS4", engine: "1.5T", years: "2022–н.в." },
+{ brand: "BAIC", model: "X35", engine: "1.5 бензин", years: "2020–н.в." },
+{ brand: "BAIC", model: "X55", engine: "1.5T", years: "2021–н.в." },
+{ brand: "BAIC", model: "BJ40", engine: "2.0T", years: "2021–н.в." },
+{ brand: "Lynk & Co", model: "01", engine: "2.0T", years: "2021–н.в." },
+{ brand: "Lynk & Co", model: "05", engine: "2.0T", years: "2022–н.в." },
+{ brand: "Voyah", model: "Free", engine: "электро / гибрид", years: "2023–н.в." },
+{ brand: "Li Auto", model: "L7", engine: "гибрид EREV", years: "2024–н.в." },
+{ brand: "Li Auto", model: "L9", engine: "гибрид EREV", years: "2023–н.в." },
+{ brand: "Moskvich", model: "3", engine: "1.5T / электро", years: "2022–н.в." },
+{ brand: "Moskvich", model: "6", engine: "1.5T", years: "2023–н.в." },
+{ brand: "Kaiyi", model: "E5", engine: "1.5 бензин", years: "2023–н.в." },
+{ brand: "Great Wall", model: "Poer", engine: "2.0T дизель", years: "2021–н.в." }
 ];
 
 // Состояние
@@ -797,20 +1003,46 @@ return data;
 function buildCards(data) {
 const filterType = document.getElementById('filterTypeSelect').value;
 const cards = [];
+const filterFields = { oil: true, air: true, fuel: true };
 
-data.forEach(car => {
-if ((!filterType || filterType === 'oil') && car.oil) {
-cards.push({ car: car, name: 'Масляный фильтр', article: car.oil });
+data.forEach(function(car) {
+const hasArticles = !!(car.oil || car.air || car.fuel);
+
+if (!hasArticles) {
+cards.push({ car: car, name: TYPE_LABELS[filterType] || 'Запчасти под заказ', article: '', order: true });
+return;
 }
-if ((!filterType || filterType === 'air') && car.air) {
-cards.push({ car: car, name: 'Воздушный фильтр', article: car.air });
+
+if (filterType && !filterFields[filterType]) {
+cards.push({ car: car, name: TYPE_LABELS[filterType] || 'Запчасть', article: '', order: true });
+return;
 }
-if ((!filterType || filterType === 'fuel') && car.fuel) {
-cards.push({ car: car, name: 'Топливный фильтр', article: car.fuel });
-}
+
+['oil', 'air', 'fuel'].forEach(function(field) {
+if (filterType && filterType !== field) return;
+const article = car[field];
+cards.push({ car: car, name: TYPE_LABELS[field], article: article || '', order: !article });
+});
 });
 
-return cards;
+return mixCards(cards);
+}
+
+// Чередуем товары и позиции «под заказ», чтобы каталог не выглядел однобоко
+function mixCards(cards) {
+const inStock = cards.filter(function(card) { return !card.order; });
+const onOrder = cards.filter(function(card) { return card.order; });
+const mixed = [];
+let i = 0;
+let j = 0;
+
+while (i < inStock.length || j < onOrder.length) {
+if (i < inStock.length) mixed.push(inStock[i++]);
+if (i < inStock.length) mixed.push(inStock[i++]);
+if (j < onOrder.length) mixed.push(onOrder[j++]);
+}
+
+return mixed;
 }
 
 // Отрисовка каталога: сначала PAGE_SIZE карточек, остальное — по кнопке
@@ -842,7 +1074,7 @@ wrap.innerHTML = '';
 return;
 }
 
-grid.innerHTML = cards.slice(0, visibleCount).map(card => createCard(card.car, card.name, card.article)).join('');
+grid.innerHTML = cards.slice(0, visibleCount).map(createCard).join('');
 
 if (cards.length > visibleCount) {
 const left = cards.length - visibleCount;
@@ -895,22 +1127,30 @@ return false;
 }
 
 // Шаблон карточки товара
-function createCard(car, filterName, article) {
-return `
-<div class="product-card">
-<div class="product-info">
-<div class="product-category">${car.brand} / ${car.model}</div>
-<div class="product-title">${filterName}</div>
-<div class="product-details">
-<strong>Двигатель:</strong> ${car.engine}
-</div>
-<div class="product-article">
-Артикул: <strong>${article}</strong>
-</div>
-<button class="product-btn" data-article="${article}" data-name="${filterName}" data-brand="${car.brand}" data-model="${car.model}">В корзину</button>
-</div>
-</div>
-`;
+function createCard(item) {
+const car = item.car;
+const rows = [];
+if (car.engine) rows.push('<strong>Двигатель:</strong> ' + escapeHtml(car.engine));
+if (car.years) rows.push('<strong>Годы выпуска:</strong> ' + escapeHtml(car.years));
+
+const badge = item.order ? '<span class="badge-order">под заказ</span>' : '';
+const articleBlock = item.order
+? '<div class="product-article is-order">Под заказ · цену уточним после подбора</div>'
+: '<div class="product-article">Артикул: <strong>' + escapeHtml(item.article) + '</strong></div>';
+
+const button = item.order
+? '<button class="product-btn js-request" data-product-brand="' + escapeHtml(car.brand) + '" data-product-model="' + escapeHtml(car.model) + '" data-product-part="' + escapeHtml(item.name) + '">Запросить цену</button>'
+: '<button class="product-btn" data-article="' + escapeHtml(item.article) + '" data-name="' + escapeHtml(item.name) + '" data-brand="' + escapeHtml(car.brand) + '" data-model="' + escapeHtml(car.model) + '">В корзину</button>';
+
+return '<div class="product-card">' +
+'<div class="product-info">' +
+'<div class="product-category">' + escapeHtml(car.brand) + ' / ' + escapeHtml(car.model) + badge + '</div>' +
+'<div class="product-title">' + escapeHtml(item.name) + '</div>' +
+'<div class="product-details">' + rows.join('<br>') + '</div>' +
+articleBlock +
+button +
+'</div>' +
+'</div>';
 }
 
 // Переключение категории: легковые / грузовые марки
@@ -972,8 +1212,11 @@ renderCart();
 const grid = document.getElementById('productsGrid');
 if (grid) {
 grid.addEventListener('click', function(event) {
+const requestBtn = event.target.closest('.js-request');
+if (requestBtn) { openRequest(requestBtn); return; }
+
 const btn = event.target.closest('.product-btn');
-if (btn) addToCart(btn);
+if (btn && btn.getAttribute('data-article')) addToCart(btn);
 });
 }
 
