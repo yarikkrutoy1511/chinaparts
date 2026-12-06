@@ -219,10 +219,14 @@ transition: border-color 0.15s, box-shadow 0.15s;
 
 .product-info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
 .product-category {
-font-size: 10.5px; color: var(--muted); font-weight: 600; text-transform: uppercase;
-letter-spacing: 0.09em; margin-bottom: 8px;
+font-size: 12px; color: var(--accent); font-weight: 700; text-transform: uppercase;
+letter-spacing: 0.06em; margin-bottom: 7px; line-height: 1.3;
 }
-.product-title { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+.product-title {
+font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em;
+color: var(--ink); margin-bottom: 12px; padding-bottom: 12px;
+border-bottom: 1px solid var(--line);
+}
 
 .product-details { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; flex-grow: 1; }
 .product-details strong { color: #3a3a3a; font-weight: 600; }
@@ -437,6 +441,7 @@ nav a { font-size: 11.5px; }
 .catalog-title { font-size: 17px; margin-bottom: 18px; }
 .type-btn { flex: 1 1 45%; text-align: center; }
 .products-grid { gap: 12px; }
+.product-title { font-size: 17px; }
 .info-section { padding: 0 14px; gap: 12px; margin-bottom: 44px; }
 .info-card { padding: 16px; }
 .modal-panel { width: 100%; }
