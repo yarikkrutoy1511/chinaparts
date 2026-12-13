@@ -1013,7 +1013,7 @@ data.forEach(function(car) {
 const hasArticles = !!(car.oil || car.air || car.fuel);
 
 if (!hasArticles) {
-cards.push({ car: car, name: TYPE_LABELS[filterType] || 'Запчасти под заказ', article: '', order: true });
+cards.push({ car: car, name: TYPE_LABELS[filterType] || ('Запчасти на ' + car.model), article: '', order: true });
 return;
 }
 
@@ -1137,9 +1137,9 @@ const rows = [];
 if (car.engine) rows.push('<strong>Двигатель:</strong> ' + escapeHtml(car.engine));
 if (car.years) rows.push('<strong>Годы выпуска:</strong> ' + escapeHtml(car.years));
 
-const badge = item.order ? '<span class="badge-order">под заказ</span>' : '';
+const badge = item.order ? ' <span class="badge-order">под заказ</span>' : '';
 const articleBlock = item.order
-? '<div class="product-article is-order">Под заказ · цену уточним после подбора</div>'
+? '<div class="product-article is-order">Цену уточним после подбора по VIN</div>'
 : '<div class="product-article">Артикул: <strong>' + escapeHtml(item.article) + '</strong></div>';
 
 const button = item.order
@@ -1148,8 +1148,8 @@ const button = item.order
 
 return '<div class="product-card">' +
 '<div class="product-info">' +
-'<div class="product-category">' + escapeHtml(car.brand) + ' / ' + escapeHtml(car.model) + badge + '</div>' +
-'<div class="product-title">' + escapeHtml(item.name) + '</div>' +
+'<div class="product-category">' + escapeHtml(car.brand) + ' / ' + escapeHtml(car.model) + '</div>' +
+'<div class="product-title">' + escapeHtml(item.name) + badge + '</div>' +
 '<div class="product-details">' + rows.join('<br>') + '</div>' +
 articleBlock +
 button +
