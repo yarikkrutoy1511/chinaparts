@@ -487,7 +487,6 @@ nav a { font-size: 11.5px; }
 </form>
 <nav>
 <ul>
-<li><a href="#catalog">Каталог</a></li>
 <li><a href="#">Контакты</a></li>
 </ul>
 </nav>
@@ -1083,7 +1082,7 @@ grid.innerHTML = cards.slice(0, visibleCount).map(createCard).join('');
 
 if (cards.length > visibleCount) {
 const left = cards.length - visibleCount;
-wrap.innerHTML = '<button class="show-more-btn" onclick="showMore()">Показать ещё ' + left + '</button>';
+wrap.innerHTML = '<button class="show-more-btn" onclick="startInfinite()">Показать ещё ' + left + '</button>';
 } else {
 wrap.innerHTML = '<div class="catalog-end"><p>Это все позиции по выбранному фильтру. Нужна другая деталь — подберём её по VIN.</p><button class="catalog-end-btn" onclick="openRequestManual()">Подобрать по VIN</button></div>';
 }
@@ -2009,11 +2008,18 @@ grid.innerHTML = cards.slice(0, modalVisibleCount).map(createCard).join('');
 
 if (more) {
 if (cards.length > modalVisibleCount) {
-more.innerHTML = '<button class="show-more-btn" onclick="modalShowMore()">Показать ещё ' + (cards.length - modalVisibleCount) + '</button>';
+more.innerHTML = '<button class="show-more-btn" onclick="modalStartInfinite()">Показать ещё ' + (cards.length - modalVisibleCount) + '</button>';
 } else {
 more.innerHTML = '';
 }
 }
+}
+
+let modalInfiniteActive = false;
+
+function modalStartInfinite() {
+modalInfiniteActive = true;
+modalShowMore();
 }
 
 function modalShowMore() {
@@ -2029,7 +2035,13 @@ if (event.key === 'Escape') closeCatalog();
 // БЕСКОНЕЧНАЯ ЛЕНТА
 // ==========================================
 let loadingMore = false;
+let infiniteActive = false;
 let infiniteObserver = null;
+
+function startInfinite() {
+infiniteActive = true;
+showMore();
+}
 
 function initInfiniteScroll() {
 if (typeof IntersectionObserver === 'undefined') return;
@@ -2037,6 +2049,7 @@ if (typeof IntersectionObserver === 'undefined') return;
 infiniteObserver = new IntersectionObserver(function(entries) {
 for (let i = 0; i < entries.length; i++) {
 if (!entries[i].isIntersecting) continue;
+if (!infiniteActive) continue;
 if (loadingMore) continue;
 
 const wrap = document.getElementById('showMoreWrap');
@@ -2056,6 +2069,7 @@ if (modalMore) {
 const modalObserver = new IntersectionObserver(function(entries) {
 for (let i = 0; i < entries.length; i++) {
 if (!entries[i].isIntersecting) continue;
+if (!modalInfiniteActive) continue;
 if (!modalMore.querySelector('.show-more-btn')) continue;
 modalShowMore();
 }
