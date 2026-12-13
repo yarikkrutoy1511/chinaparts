@@ -80,7 +80,7 @@ body { background-color: var(--bg); color: var(--ink); line-height: 1.55; font-s
 
 /* Шапка */
 header {
-background-color: rgba(23,23,25,0.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #e8e8e8; padding: 12px 6%;
+background-color: rgba(23,23,25,0.84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #e8e8e8; padding: 12px 6%;
 display: flex; justify-content: space-between; align-items: center; gap: 22px;
 flex-wrap: wrap; position: sticky; top: 0; z-index: 1000;
 border-bottom: 1px solid #2c2c2c;
@@ -108,7 +108,7 @@ color: white; text-align: center; padding: 56px 20px 70px;
 
 /* Блок подбора */
 .selector-section {
-background-color: rgba(255,255,255,0.93); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+background-color: rgba(255,255,255,0.87); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 max-width: 980px; margin: -22px auto 52px; padding: 22px;
 border: 1px solid var(--line); border-radius: 14px;
 box-shadow: 0 6px 20px rgba(0,0,0,0.05); position: relative; z-index: 10;
@@ -156,7 +156,7 @@ border: 1px solid rgba(255,255,255,0.14); background-color: rgba(255,255,255,0.0
 /* Подсказки поиска */
 .search-suggest {
 position: absolute; top: 44px; left: 0; right: 0; display: none;
-background-color: rgba(255,255,255,0.97); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 8px;
+background-color: rgba(255,255,255,0.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 8px;
 box-shadow: 0 10px 24px rgba(0,0,0,0.12); max-height: 320px; overflow-y: auto; z-index: 1500;
 }
 .search-suggest.open { display: block; }
@@ -211,7 +211,7 @@ cursor: pointer; transition: all 0.15s; white-space: nowrap;
 .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 
 .product-card {
-background: rgba(255,255,255,0.88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 12px;
+background: rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 12px;
 display: flex; flex-direction: column; border: 1px solid var(--line);
 transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -275,7 +275,7 @@ background-color: var(--surface); border-radius: 12px; border: 1px dashed var(--
 max-width: 1180px; margin: 0 auto 64px; padding: 0 24px;
 display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
 }
-.info-card { background-color: rgba(255,255,255,0.88); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.info-card { background-color: rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
 .info-card h2 { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em; }
 .info-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 .info-card p + p { margin-top: 8px; }
@@ -429,6 +429,12 @@ gap: 10px 12px; padding: 12px 14px;
 .auth-btn { grid-area: auth; justify-self: end; max-width: 46vw; }
 .header-search { grid-area: search; width: 100%; max-width: none; margin: 0; }
 .search-suggest { top: 44px; max-height: 40vh; }
+/* Safari на iOS приближает страницу, если шрифт в поле меньше 16px */
+.header-search input,
+.catalog-body input[type="search"],
+select,
+input,
+textarea { font-size: 16px; }
 nav { grid-area: nav; }
 nav ul { gap: 14px; flex-wrap: wrap; justify-content: flex-start; }
 nav a { font-size: 11.5px; }
