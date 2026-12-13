@@ -204,6 +204,16 @@ cursor: pointer; transition: all 0.15s; white-space: nowrap;
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .chip.active { background-color: var(--accent); border-color: var(--accent); color: white; }
 
+.catalog-end { text-align: center; padding: 28px 10px 8px; }
+.catalog-end-btn {
+background-color: var(--accent); border: 1px solid var(--accent); color: white;
+padding: 11px 26px; font-size: 12.5px; font-weight: 600; border-radius: 8px;
+cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em;
+box-shadow: 0 3px 10px rgba(142,58,51,0.25); transition: background-color 0.15s;
+}
+.catalog-end-btn:hover { background-color: var(--accent-dark); }
+.catalog-end p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+
 /* Каталог товаров */
 .catalog-section { max-width: 1180px; margin: 0 auto 64px; padding: 0 24px; }
 .catalog-title { font-size: 20px; font-weight: 600; margin-bottom: 22px; color: var(--ink); }
@@ -938,6 +948,7 @@ initBrands();
 renderCatalog();
 initChips();
 initCart();
+initInfiniteScroll();
 initAuth();
 };
 
@@ -1074,7 +1085,7 @@ if (cards.length > visibleCount) {
 const left = cards.length - visibleCount;
 wrap.innerHTML = '<button class="show-more-btn" onclick="showMore()">Показать ещё ' + left + '</button>';
 } else {
-wrap.innerHTML = '';
+wrap.innerHTML = '<div class="catalog-end"><p>Это все позиции по выбранному фильтру. Нужна другая деталь — подберём её по VIN.</p><button class="catalog-end-btn" onclick="openRequestManual()">Подобрать по VIN</button></div>';
 }
 
 const filterType = document.getElementById('filterTypeSelect').value;
@@ -1802,14 +1813,27 @@ window.localStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
 }
 
 function openRequest(button) {
-requestTarget = {
+openRequestModal({
 brand: button.getAttribute('data-product-brand') || '',
 model: button.getAttribute('data-product-model') || '',
 part: button.getAttribute('data-product-part') || ''
-};
+});
+}
+
+function openRequestManual() {
+openRequestModal({ brand: '', model: '', part: 'Подбор запчасти по VIN' });
+}
+
+function openRequestModal(targetData) {
+requestTarget = targetData;
 
 const target = document.getElementById('requestTarget');
-if (target) target.innerText = requestTarget.part + ' · ' + requestTarget.brand + ' ' + requestTarget.model;
+if (target) {
+const title = requestTarget.brand || requestTarget.model
+? requestTarget.part + ' · ' + requestTarget.brand + ' ' + requestTarget.model
+: requestTarget.part;
+target.innerText = title;
+}
 
 const note = document.getElementById('requestNote');
 if (note) note.innerText = '';
@@ -2000,6 +2024,46 @@ renderModalCatalog();
 document.addEventListener('keydown', function(event) {
 if (event.key === 'Escape') closeCatalog();
 });
+
+// ==========================================
+// БЕСКОНЕЧНАЯ ЛЕНТА
+// ==========================================
+let loadingMore = false;
+let infiniteObserver = null;
+
+function initInfiniteScroll() {
+if (typeof IntersectionObserver === 'undefined') return;
+
+infiniteObserver = new IntersectionObserver(function(entries) {
+for (let i = 0; i < entries.length; i++) {
+if (!entries[i].isIntersecting) continue;
+if (loadingMore) continue;
+
+const wrap = document.getElementById('showMoreWrap');
+if (!wrap || !wrap.querySelector('.show-more-btn')) continue;
+
+loadingMore = true;
+showMore();
+setTimeout(function() { loadingMore = false; }, 300);
+}
+}, { rootMargin: '400px 0px' });
+
+const wrap = document.getElementById('showMoreWrap');
+if (wrap) infiniteObserver.observe(wrap);
+
+const modalMore = document.getElementById('modalMore');
+if (modalMore) {
+const modalObserver = new IntersectionObserver(function(entries) {
+for (let i = 0; i < entries.length; i++) {
+if (!entries[i].isIntersecting) continue;
+if (!modalMore.querySelector('.show-more-btn')) continue;
+modalShowMore();
+}
+}, { rootMargin: '300px 0px' });
+modalObserver.observe(modalMore);
+}
+}
+
 </script>
 </body>
 </html>
