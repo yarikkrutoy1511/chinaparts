@@ -150,6 +150,8 @@ box-shadow: 0 3px 10px rgba(142,58,51,0.25);
 text-transform: uppercase; letter-spacing: 0.08em; transition: background-color 0.15s;
 }
 .search-btn:hover { background-color: var(--accent-dark); }
+.search-btn:active, .product-btn:active, .catalog-btn:active, .btn-primary:active,
+.catalog-end-btn:active, .multi-apply:active, .show-more-btn:active { transform: scale(0.985); }
 
 /* Поиск в шапке */
 .header-search { flex: 1 1 260px; max-width: 420px; margin: 0 8px; position: relative; }
@@ -261,6 +263,22 @@ cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em;
 
 .load-sentinel { height: 1px; }
 
+/* Лёгкие анимации — только transform и opacity */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: none; } }
+@keyframes slideRight { from { transform: translateX(100%); } to { transform: none; } }
+
+.modal-overlay.open .modal-panel { animation: popIn 0.18s ease-out; }
+.cart-overlay.open .cart-panel { animation: slideRight 0.2s ease-out; }
+.search-suggest.open { animation: fadeIn 0.12s ease-out; }
+.multi-panel.open { animation: fadeIn 0.12s ease-out; }
+.catalog-chips.open { animation: fadeIn 0.15s ease-out; }
+
+/* Уважаем системную настройку «меньше движения» */
+@media (prefers-reduced-motion: reduce) {
+* { animation: none !important; transition: none !important; }
+}
+
 /* Каталог товаров */
 .catalog-section { max-width: 1180px; margin: 0 auto 64px; padding: 0 24px; }
 .catalog-title {
@@ -272,10 +290,11 @@ text-align: center; margin-bottom: 26px; letter-spacing: -0.01em; line-height: 1
 
 .product-card {
 background: rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 12px;
+transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 display: flex; flex-direction: column; border: 1px solid var(--line);
 transition: border-color 0.15s, box-shadow 0.15s;
 }
-.product-card:hover { border-color: #c9c4bc; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+.product-card:hover { border-color: #c9c4bc; box-shadow: 0 8px 22px rgba(0,0,0,0.09); transform: translateY(-2px); }
 
 .product-info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
 .product-category {
