@@ -97,6 +97,13 @@ color: #b5b5b5; text-decoration: none; font-size: 12.5px; font-weight: 500;
 text-transform: uppercase; letter-spacing: 0.08em; transition: color 0.15s;
 }
 nav a:hover { color: #ffffff; }
+.nav-btn {
+display: inline-flex; align-items: center; justify-content: center;
+border: 1px solid rgba(255,255,255,0.16); border-radius: 8px;
+padding: 8px 12px; background-color: rgba(255,255,255,0.05);
+color: #dcdcdc; font-size: 12.5px; letter-spacing: 0.06em;
+}
+.nav-btn:hover { border-color: var(--accent); color: #ffffff; }
 
 /* Баннер */
 .hero {
@@ -218,8 +225,8 @@ box-shadow: 0 3px 10px rgba(142,58,51,0.25); transition: background-color 0.15s;
 .multi { position: relative; }
 .multi-toggle {
 width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
-background-color: var(--surface); font-size: 14px; color: var(--ink);
+padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+background-color: var(--surface); font-size: 15px; color: var(--ink);
 cursor: pointer; text-align: left; transition: border-color 0.15s;
 }
 .multi-toggle:hover { border-color: #c9c4bc; }
@@ -232,8 +239,9 @@ box-shadow: 0 16px 40px rgba(0,0,0,0.14); max-height: 330px; overflow-y: auto;
 }
 .multi-panel.open { display: block; }
 .multi-group-title {
-font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
-color: var(--muted); font-weight: 700; padding: 11px 12px 4px;
+font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+color: var(--accent); font-weight: 700; padding: 10px 12px 6px;
+background-color: #faf4f3; border-bottom: 1px solid #f0e4e2;
 }
 .multi-item { display: flex; align-items: center; gap: 9px; padding: 8px 12px; font-size: 13.5px; cursor: pointer; }
 .multi-item:hover { background-color: #f4f5f6; }
@@ -250,6 +258,8 @@ cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em;
 .multi-reset:hover { border-color: var(--accent); color: var(--accent); }
 .multi-apply { background-color: var(--accent); border: 1px solid var(--accent); color: white; }
 .multi-apply:hover { background-color: var(--accent-dark); }
+
+.load-sentinel { height: 1px; }
 
 /* Каталог товаров */
 .catalog-section { max-width: 1180px; margin: 0 auto 64px; padding: 0 24px; }
@@ -527,7 +537,7 @@ nav a { font-size: 11.5px; }
 </form>
 <nav>
 <ul>
-<li><a href="#">Контакты</a></li>
+<li><a href="#" class="nav-btn">Контакты</a></li>
 </ul>
 </nav>
 <button class="cart-btn" onclick="openCart()" aria-label="Открыть корзину">
@@ -1059,9 +1069,12 @@ return;
 
 grid.innerHTML = cards.slice(0, visibleCount).map(createCard).join('');
 
-if (cards.length > visibleCount) {
-const left = cards.length - visibleCount;
-wrap.innerHTML = '<button class="show-more-btn" onclick="startInfinite()">Показать ещё ' + left + '</button>';
+hasMoreCards = cards.length > visibleCount;
+
+if (hasMoreCards) {
+wrap.innerHTML = infiniteActive
+? '<div class="load-sentinel" aria-hidden="true"></div>'
+: '<button class="show-more-btn" onclick="startInfinite()">Показать ещё ' + (cards.length - visibleCount) + '</button>';
 } else {
 wrap.innerHTML = '<div class="catalog-end"><p>Это все позиции по выбранному фильтру. Нужна другая деталь — подберём её по VIN.</p><button class="catalog-end-btn" onclick="openRequestManual()">Подобрать по VIN</button></div>';
 }
@@ -2017,6 +2030,7 @@ if (event.key === 'Escape') closeCatalog();
 // ==========================================
 let loadingMore = false;
 let infiniteActive = false;
+let hasMoreCards = false;
 let infiniteObserver = null;
 
 function startInfinite() {
@@ -2034,7 +2048,7 @@ if (!infiniteActive) continue;
 if (loadingMore) continue;
 
 const wrap = document.getElementById('showMoreWrap');
-if (!wrap || !wrap.querySelector('.show-more-btn')) continue;
+if (!wrap || !hasMoreCards) continue;
 
 loadingMore = true;
 showMore();
