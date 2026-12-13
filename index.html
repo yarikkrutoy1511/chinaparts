@@ -214,6 +214,43 @@ box-shadow: 0 3px 10px rgba(142,58,51,0.25); transition: background-color 0.15s;
 .catalog-end-btn:hover { background-color: var(--accent-dark); }
 .catalog-end p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
 
+/* Множественный выбор запчастей */
+.multi { position: relative; }
+.multi-toggle {
+width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+background-color: var(--surface); font-size: 14px; color: var(--ink);
+cursor: pointer; text-align: left; transition: border-color 0.15s;
+}
+.multi-toggle:hover { border-color: #c9c4bc; }
+.multi-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multi-caret { flex-shrink: 0; color: var(--muted); }
+.multi-panel {
+position: absolute; z-index: 1200; top: calc(100% + 6px); left: 0; right: 0; display: none;
+background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+box-shadow: 0 16px 40px rgba(0,0,0,0.14); max-height: 330px; overflow-y: auto;
+}
+.multi-panel.open { display: block; }
+.multi-group-title {
+font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+color: var(--muted); font-weight: 700; padding: 11px 12px 4px;
+}
+.multi-item { display: flex; align-items: center; gap: 9px; padding: 8px 12px; font-size: 13.5px; cursor: pointer; }
+.multi-item:hover { background-color: #f4f5f6; }
+.multi-item input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.multi-foot {
+display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line);
+position: sticky; bottom: 0; background-color: var(--surface);
+}
+.multi-reset, .multi-apply {
+flex: 1; padding: 9px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.multi-reset { background: none; border: 1px solid var(--line); color: var(--muted); }
+.multi-reset:hover { border-color: var(--accent); color: var(--accent); }
+.multi-apply { background-color: var(--accent); border: 1px solid var(--accent); color: white; }
+.multi-apply:hover { background-color: var(--accent-dark); }
+
 /* Каталог товаров */
 .catalog-section { max-width: 1180px; margin: 0 auto 64px; padding: 0 24px; }
 .catalog-title {
@@ -536,94 +573,19 @@ nav a { font-size: 11.5px; }
 
 <div class="filter-group">
 <label>Каталог запчастей</label>
-<select id="filterTypeSelect">
-<option value="">Все запчасти</option>
-<optgroup label="Фильтры">
-<option value="oil">Масляный фильтр</option>
-<option value="air">Воздушный фильтр</option>
-<option value="fuel">Топливный фильтр</option>
-<option value="cabin">Салонный фильтр</option>
-</optgroup>
-<optgroup label="Двигатель">
-<option value="plugs">Свечи зажигания</option>
-<option value="coil">Катушка зажигания</option>
-<option value="belt">Ремень ГРМ</option>
-<option value="timing_kit">Комплект ГРМ с роликами</option>
-<option value="roller">Натяжной ролик</option>
-<option value="pump">Водяной насос (помпа)</option>
-<option value="thermostat">Термостат</option>
-<option value="gasket">Прокладка ГБЦ</option>
-<option value="valve_cover">Прокладка клапанной крышки</option>
-<option value="oil_seal">Сальники коленвала</option>
-<option value="engine_mount">Подушка двигателя</option>
-<option value="turbo">Турбина</option>
-<option value="throttle">Дроссельная заслонка</option>
-<option value="egr">Клапан EGR</option>
-</optgroup>
-<optgroup label="Тормозная система">
-<option value="pads_front">Тормозные колодки передние</option>
-<option value="pads_rear">Тормозные колодки задние</option>
-<option value="discs">Тормозные диски</option>
-<option value="caliper">Суппорт тормозной</option>
-<option value="brake_hose">Тормозной шланг</option>
-<option value="handbrake_cable">Трос ручника</option>
-<option value="abs_sensor">Датчик ABS</option>
-</optgroup>
-<optgroup label="Подвеска и рулевое">
-<option value="shocks">Амортизаторы</option>
-<option value="springs">Пружины подвески</option>
-<option value="ball_joint">Шаровая опора</option>
-<option value="silent_block">Сайлентблоки</option>
-<option value="stab_link">Стойки стабилизатора</option>
-<option value="tie_rod">Рулевые наконечники</option>
-<option value="tie_rod_ends">Тяги рулевые</option>
-<option value="bearing">Подшипник ступицы</option>
-<option value="cv_joint">ШРУС (граната)</option>
-<option value="cv_boot">Пыльник ШРУС</option>
-<option value="rack">Рулевая рейка</option>
-<option value="subframe_bush">Сайлентблоки подрамника</option>
-</optgroup>
-<optgroup label="Трансмиссия и сцепление">
-<option value="clutch">Комплект сцепления</option>
-<option value="release_bearing">Выжимной подшипник</option>
-<option value="atf_filter">Фильтр АКПП</option>
-<option value="atf_oil">Масло АКПП</option>
-<option value="axle_seal">Сальник привода</option>
-<option value="gear_mount">Подушка КПП</option>
-</optgroup>
-<optgroup label="Кузов и стекло">
-<option value="wiper">Щётки стеклоочистителя</option>
-<option value="mirror">Зеркало боковое</option>
-<option value="headlight">Фара</option>
-<option value="taillight">Фонарь задний</option>
-<option value="bumper">Бампер</option>
-<option value="grille">Решётка радиатора</option>
-<option value="fender">Крыло</option>
-<option value="hood">Капот</option>
-<option value="clips">Клипсы и крепёж</option>
-<option value="molding">Молдинги и накладки</option>
-<option value="windshield">Стекло лобовое</option>
-</optgroup>
-<optgroup label="Электрика">
-<option value="battery">Аккумулятор</option>
-<option value="lamps">Лампы и светодиоды</option>
-<option value="o2_sensor">Датчик кислорода (лямбда)</option>
-<option value="crank_sensor">Датчик коленвала</option>
-<option value="map_sensor">Датчик давления</option>
-<option value="starter">Стартер</option>
-<option value="alternator">Генератор</option>
-<option value="ignition_switch">Замок зажигания</option>
-<option value="relay">Реле и предохранители</option>
-</optgroup>
-<optgroup label="Жидкости и расходники">
-<option value="engine_oil">Моторное масло</option>
-<option value="coolant">Антифриз</option>
-<option value="brake_fluid">Тормозная жидкость</option>
-<option value="washer_fluid">Омывающая жидкость</option>
-<option value="grease">Смазки</option>
-<option value="sealant">Герметики</option>
-</optgroup>
-</select>
+<div class="multi" id="partsMulti">
+<button type="button" class="multi-toggle" id="partsToggle" onclick="togglePartsPanel(event)">
+<span class="multi-value" id="partsValue">Все запчасти</span>
+<svg class="multi-caret" width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+</button>
+<div class="multi-panel" id="partsPanel">
+<div class="multi-list" id="partsList"></div>
+<div class="multi-foot">
+<button type="button" class="multi-reset" onclick="resetParts()">Сбросить</button>
+<button type="button" class="multi-apply" onclick="closePartsPanel()">Готово</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 
@@ -947,6 +909,7 @@ const FILTER_TYPES = ['oil', 'air', 'fuel'];
 // Инициализация при загрузке страницы
 window.onload = function() {
 initBrands();
+initPartsSelector();
 renderCatalog();
 initChips();
 initCart();
@@ -1008,31 +971,44 @@ return data;
 
 // Собираем карточки под выбранный тип фильтра
 function buildCards(data, typeOverride) {
-const filterType = (typeOverride !== undefined) ? typeOverride : document.getElementById('filterTypeSelect').value;
+let types;
+if (typeOverride !== undefined) {
+types = Array.isArray(typeOverride) ? typeOverride.slice() : (typeOverride ? [typeOverride] : []);
+} else {
+types = selectedParts.slice();
+}
+
 const cards = [];
-const filterFields = { oil: true, air: true, fuel: true };
+const articleField = { oil: 'oil', air: 'air', fuel: 'fuel' };
 
 data.forEach(function(car) {
 const hasArticles = !!(car.oil || car.air || car.fuel);
 
+if (!types.length) {
 if (!hasArticles) {
-cards.push({ car: car, name: TYPE_LABELS[filterType] || ('Запчасти на ' + car.model), article: '', order: true });
+cards.push({ car: car, name: 'Запчасти на ' + car.model, article: '', order: true });
 return;
 }
-
-if (filterType && !filterFields[filterType]) {
-cards.push({ car: car, name: TYPE_LABELS[filterType] || 'Запчасть', article: '', order: true });
-return;
-}
-
 ['oil', 'air', 'fuel'].forEach(function(field) {
-if (filterType && filterType !== field) return;
 const article = car[field];
 cards.push({ car: car, name: TYPE_LABELS[field], article: article || '', order: !article });
 });
+return;
+}
+
+types.forEach(function(type) {
+const field = articleField[type];
+const article = field ? car[field] : '';
+cards.push({
+car: car,
+name: TYPE_LABELS[type] || 'Запчасть',
+article: article || '',
+order: !article
+});
+});
 });
 
-return mixCards(cards);
+return cards;
 }
 
 // Чередуем товары и позиции «под заказ», чтобы каталог не выглядел однобоко
@@ -1068,7 +1044,7 @@ const name = brand || 'грузовых';
 grid.innerHTML = '<div class="empty-state"><h3>Каталог ' + name + ' скоро появится</h3><p>Мы собираем артикулы запчастей для грузовых авто. Напишите модель и VIN — подберём вручную.</p></div>';
 title.innerText = 'Популярные запчасти для ' + name;
 } else {
-const selected = document.getElementById('filterTypeSelect').value;
+const selected = selectedParts.length === 1 ? selectedParts[0] : '';
 if (selected && TYPE_LABELS[selected] && FILTER_TYPES.indexOf(selected) === -1) {
 grid.innerHTML = '<div class="empty-state"><h3>Временно нет в наличии</h3><p>«' + TYPE_LABELS[selected] + '» сейчас нет на складе. Напишите модель и VIN — подберём и привезём под заказ.</p></div>';
 title.innerText = 'Временно нет в наличии';
@@ -1090,10 +1066,10 @@ wrap.innerHTML = '<button class="show-more-btn" onclick="startInfinite()">Пок
 wrap.innerHTML = '<div class="catalog-end"><p>Это все позиции по выбранному фильтру. Нужна другая деталь — подберём её по VIN.</p><button class="catalog-end-btn" onclick="openRequestManual()">Подобрать по VIN</button></div>';
 }
 
-const filterType = document.getElementById('filterTypeSelect').value;
-const heading = searchQuery
-? 'Результаты поиска'
-: (TYPE_LABELS[filterType] || 'Популярные запчасти');
+let heading = 'Популярные запчасти';
+if (selectedParts.length === 1) heading = TYPE_LABELS[selectedParts[0]] || 'Запчасти';
+else if (selectedParts.length > 1) heading = 'Выбрано запчастей: ' + selectedParts.length;
+if (searchQuery) heading = 'Результаты поиска';
 title.innerText = heading;
 }
 
@@ -1759,17 +1735,19 @@ const item = currentSuggestions[index];
 if (!item) return;
 
 const searchInput = document.getElementById('searchInput');
-const select = document.getElementById('filterTypeSelect');
 
 if (item.kind === 'part') {
-select.value = item.key;
+selectedParts = [item.key];
 searchQuery = '';
 if (searchInput) searchInput.value = '';
 } else {
-select.value = '';
+selectedParts = [];
 searchQuery = item.label;
 if (searchInput) searchInput.value = item.label;
 }
+
+renderPartsList();
+updatePartsLabel();
 
 hideSuggestions();
 visibleCount = PAGE_SIZE;
@@ -2080,6 +2058,94 @@ modalShowMore();
 modalObserver.observe(modalMore);
 }
 }
+
+
+// ==========================================
+// ВЫБОР НЕСКОЛЬКИХ ЗАПЧАСТЕЙ
+// ==========================================
+let selectedParts = [];
+
+const PARTS_GROUPS = [
+{ title: 'Фильтры', keys: ['oil', 'air', 'fuel', 'cabin'] },
+{ title: 'Двигатель', keys: ['plugs', 'coil', 'belt', 'timing_kit', 'roller', 'pump', 'thermostat', 'gasket', 'valve_cover', 'oil_seal', 'engine_mount', 'turbo', 'throttle', 'egr'] },
+{ title: 'Тормозная система', keys: ['pads_front', 'pads_rear', 'discs', 'caliper', 'brake_hose', 'handbrake_cable', 'abs_sensor'] },
+{ title: 'Подвеска и рулевое', keys: ['shocks', 'springs', 'ball_joint', 'silent_block', 'stab_link', 'tie_rod', 'tie_rod_ends', 'bearing', 'cv_joint', 'cv_boot', 'rack', 'subframe_bush'] },
+{ title: 'Трансмиссия', keys: ['clutch', 'release_bearing', 'atf_filter', 'atf_oil', 'axle_seal', 'gear_mount'] },
+{ title: 'Кузов и стекло', keys: ['wiper', 'mirror', 'headlight', 'taillight', 'bumper', 'grille', 'fender', 'hood', 'clips', 'molding', 'windshield'] },
+{ title: 'Электрика', keys: ['battery', 'lamps', 'o2_sensor', 'crank_sensor', 'map_sensor', 'starter', 'alternator', 'ignition_switch', 'relay'] },
+{ title: 'Жидкости и расходники', keys: ['engine_oil', 'coolant', 'brake_fluid', 'washer_fluid', 'grease', 'sealant'] }
+];
+
+function initPartsSelector() {
+renderPartsList();
+updatePartsLabel();
+}
+
+function renderPartsList() {
+const list = document.getElementById('partsList');
+if (!list) return;
+
+list.innerHTML = PARTS_GROUPS.map(function(group) {
+const items = group.keys.filter(function(key) { return TYPE_LABELS[key]; }).map(function(key) {
+const checked = selectedParts.indexOf(key) !== -1 ? ' checked' : '';
+return '<label class="multi-item"><input type="checkbox" value="' + key + '"' + checked +
+' onchange="togglePart(this)"><span>' + escapeHtml(TYPE_LABELS[key]) + '</span></label>';
+}).join('');
+return '<div class="multi-group"><div class="multi-group-title">' + escapeHtml(group.title) + '</div>' + items + '</div>';
+}).join('');
+}
+
+function togglePart(input) {
+const key = input.value;
+const index = selectedParts.indexOf(key);
+
+if (input.checked) {
+if (index === -1) selectedParts.push(key);
+} else if (index !== -1) {
+selectedParts.splice(index, 1);
+}
+
+updatePartsLabel();
+visibleCount = PAGE_SIZE;
+renderCatalog();
+}
+
+function updatePartsLabel() {
+const label = document.getElementById('partsValue');
+if (!label) return;
+
+if (!selectedParts.length) label.innerText = 'Все запчасти';
+else if (selectedParts.length === 1) label.innerText = TYPE_LABELS[selectedParts[0]] || 'Выбрано';
+else label.innerText = 'Выбрано: ' + selectedParts.length;
+}
+
+function resetParts() {
+selectedParts = [];
+renderPartsList();
+updatePartsLabel();
+visibleCount = PAGE_SIZE;
+renderCatalog();
+}
+
+function togglePartsPanel(event) {
+if (event) event.stopPropagation();
+const panel = document.getElementById('partsPanel');
+if (!panel) return;
+if (panel.classList.contains('open')) panel.classList.remove('open');
+else panel.classList.add('open');
+}
+
+function closePartsPanel() {
+const panel = document.getElementById('partsPanel');
+if (panel) panel.classList.remove('open');
+}
+
+document.addEventListener('click', function(event) {
+const multi = document.getElementById('partsMulti');
+const panel = document.getElementById('partsPanel');
+if (!multi || !panel) return;
+if (!multi.contains(event.target)) panel.classList.remove('open');
+});
 
 </script>
 </body>
