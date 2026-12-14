@@ -857,8 +857,19 @@ const database = [
 // Состояние
 let currentAutoType = 'passenger';
 let searchQuery = '';
-let visibleCount = 6;
-const PAGE_SIZE = 6;
+let visibleCount = pageSize();
+// Размер порции = два полных ряда карточек в текущей сетке
+function pageSize() {
+const width = Math.min(window.innerWidth, 1180) - 48;
+const columns = Math.max(1, Math.floor((width + 16) / (250 + 16)));
+return Math.max(6, columns * 2);
+}
+
+function modalPageSize() {
+const panel = Math.min(window.innerWidth, 960) - 40;
+const columns = Math.max(1, Math.floor((panel + 14) / (230 + 14)));
+return Math.max(6, columns * 2);
+}
 const TRUCK_BRANDS = ['HOWO', 'Shacman', 'FAW'];
 const categoryOf = item => (item.category === 'truck' ? 'truck' : 'passenger');
 const TYPE_LABELS = {
@@ -1057,7 +1068,7 @@ if (j < onOrder.length) mixed.push(onOrder[j++]);
 return mixed;
 }
 
-// Отрисовка каталога: сначала PAGE_SIZE карточек, остальное — по кнопке
+// Отрисовка каталога: сначала два ряда карточек, остальное — по кнопке
 function renderCatalog() {
 const grid = document.getElementById('productsGrid');
 const wrap = document.getElementById('showMoreWrap');
@@ -1107,14 +1118,14 @@ title.innerText = heading;
 
 // Кнопка «Показать запчасти»
 function filterProducts() {
-visibleCount = PAGE_SIZE;
+visibleCount = pageSize();
 renderCatalog();
 document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // Показать ещё
 function showMore() {
-visibleCount += PAGE_SIZE;
+visibleCount += pageSize();
 renderCatalog();
 }
 
@@ -1125,7 +1136,7 @@ if (value && currentAutoType !== 'passenger') {
 const firstBtn = document.querySelector('.type-btn');
 if (firstBtn) setAutoType('passenger', firstBtn);
 }
-visibleCount = PAGE_SIZE;
+visibleCount = pageSize();
 renderCatalog();
 updateSuggestions(value);
 }
@@ -1180,7 +1191,7 @@ document.getElementById('brandSelect').value = '';
 initBrands();
 updateModels();
 
-visibleCount = PAGE_SIZE;
+visibleCount = pageSize();
 renderCatalog();
 }
 // ==========================================
@@ -1782,7 +1793,7 @@ renderPartsList();
 updatePartsLabel();
 
 hideSuggestions();
-visibleCount = PAGE_SIZE;
+visibleCount = pageSize();
 renderCatalog();
 
 const catalog = document.getElementById('catalog');
@@ -1924,7 +1935,7 @@ return false;
 // КАТАЛОГ В ОКНЕ
 // ==========================================
 const POPULAR_PARTS = ['oil', 'air', 'cabin', 'pads_front', 'plugs', 'shocks', 'belt', 'wiper'];
-let modalVisibleCount = PAGE_SIZE;
+let modalVisibleCount = modalPageSize();
 let modalQuery = '';
 let modalPart = '';
 
@@ -1959,7 +1970,7 @@ function openCatalog() {
 const overlay = document.getElementById('catalogOverlay');
 if (!overlay) return;
 
-modalVisibleCount = PAGE_SIZE;
+modalVisibleCount = modalPageSize();
 modalQuery = '';
 modalPart = '';
 
@@ -1983,14 +1994,14 @@ document.body.style.overflow = '';
 
 function selectPartType(key) {
 modalPart = (modalPart === key) ? '' : key;
-modalVisibleCount = PAGE_SIZE;
+modalVisibleCount = modalPageSize();
 renderModalCatalog();
 updateChipStates();
 }
 
 function onCatalogSearch(value) {
 modalQuery = value;
-modalVisibleCount = PAGE_SIZE;
+modalVisibleCount = modalPageSize();
 renderModalCatalog();
 }
 
@@ -2036,7 +2047,7 @@ modalShowMore();
 }
 
 function modalShowMore() {
-modalVisibleCount += PAGE_SIZE;
+modalVisibleCount += modalPageSize();
 renderModalCatalog();
 }
 
@@ -2139,7 +2150,7 @@ selectedParts.splice(index, 1);
 }
 
 updatePartsLabel();
-visibleCount = PAGE_SIZE;
+visibleCount = pageSize();
 renderCatalog();
 }
 
@@ -2156,7 +2167,7 @@ function resetParts() {
 selectedParts = [];
 renderPartsList();
 updatePartsLabel();
-visibleCount = PAGE_SIZE;
+visibleCount = pageSize();
 renderCatalog();
 }
 
