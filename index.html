@@ -166,6 +166,13 @@ font-size: 15px; color: var(--ink); background-color: var(--surface); outline: n
 min-height: 44px;
 transition: border-color 0.15s, box-shadow 0.15s;
 }
+/* Списки рисуем сами: нативный select в iOS игнорирует размер шрифта и высоту */
+select {
+-webkit-appearance: none; appearance: none;
+height: 44px; padding: 0 36px 0 12px;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%236a6f77' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px;
+}
 select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(179,38,26,0.1); }
 
 .search-btn {
@@ -211,7 +218,7 @@ border-bottom: 1px solid #f1f2f4;
 width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
 background-color: var(--surface); font-size: 15px; color: var(--ink); line-height: 1.4;
-min-height: 44px;
+min-height: 44px; height: 44px;
 cursor: pointer; text-align: left; transition: border-color 0.15s;
 }
 .multi-toggle:hover { border-color: var(--line-strong); }
